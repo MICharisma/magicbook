@@ -4,7 +4,7 @@ class Ability
   def initialize(user)
     if user.is_a?(Mage) && user.admin?
       can :manage, :all
-    elsif user.is_a?(Mage)
+    elsif user.is_a?(Mage) && MixingBoard::Privileges.allowed?(:magicbook, :mage, :contribute)
       can :read, :all
       can :invite, Invitation
       can :submit, Invitation
@@ -19,7 +19,7 @@ class Ability
       cannot :approve, :all
       cannot :reject, :all
       cannot :read, Mage
-    else
+    elsif MixingBoard::Privileges.allowed?(:magicbook, :guest, :browse)
       can :read, List
       can :read, CardSet
       can :read, Card

@@ -81,6 +81,10 @@ class Mage < ApplicationRecord
   end
   private_class_method :google_display_name
 
+  def admin?
+    MixingBoard::Privileges.allowed?(:magicbook, self[:admin] ? :admin : :mage, :admin)
+  end
+
   def handle
     "@#{username}" if username.present?
   end
