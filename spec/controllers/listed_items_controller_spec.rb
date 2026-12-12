@@ -16,6 +16,19 @@ RSpec.describe ListedItemsController, type: :controller do
 
   before { sign_in mage }
 
+  it "rejects stale decisions and records an independent rejection on the revised item" do
+    item = list.listed_items.create!(designation: "Green mana", privacy: "unreviewed")
+    item.update!(designation: "Blue mana")
+    sign_out mage
+    sign_in Mage.create!(admin: true, email: "scribe@example.com", password: "password123", confirmed_at: Time.current)
+    put :reject, params: { id: item.id, revision: 1, status: "unreviewed", reason: "Missing context" }
+    expect(response).to have_http_status(:conflict)
+    expect(item.reload).to be_unreviewed
+    put :reject, params: { id: item.id, revision: 2, status: "unreviewed", reason: "Missing context" }
+    expect(item.reload).to be_rejected
+    expect(MixingBoard::Decision.where(subject: item).sole.internal_reason).to eq("Missing context")
+  end
+
   it 'keeps owner submissions and edits pending until review' do
     post :create, params: { list_id: list.to_param, listed_item: { designation: 'Forest', privacy: 'published' } }
     item = list.listed_items.sole

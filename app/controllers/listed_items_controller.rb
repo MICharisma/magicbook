@@ -1,4 +1,5 @@
 class ListedItemsController < ApplicationController
+  include ReviewsLists
   load_and_authorize_resource :except => :create
   
   def new
@@ -74,17 +75,12 @@ class ListedItemsController < ApplicationController
   end
   
   def review
-    @listed_items = ListedItem.unreviewed
+    @listed_items = MixingBoard::Queue.call(actor: current_mage, types: ["ListedItem"])
   end
   
   def approve
-    @listed_item = ListedItem.find params[:id]
-    case @listed_item.privacy
-    when 'unreviewed'
-      @listed_item.update_attribute :privacy, 'published'
-    when 'unreviewed_secret'
-      @listed_item.update_attribute :privacy, 'secret'
-    end
+    review_list_content(@listed_item)
+    return if performed?
 
     respond_to do |format|
       format.turbo_stream
@@ -94,8 +90,8 @@ class ListedItemsController < ApplicationController
   end
   
   def reject
-    @listed_item = ListedItem.find params[:id]
-    @listed_item.update_attribute :privacy, 'rejected'
+    review_list_content(@listed_item)
+    return if performed?
 
     respond_to do |format|
       format.turbo_stream

@@ -7,7 +7,11 @@ git_source(:github) do |repo_name|
 end
 
 gem 'rails', '~> 8.1.3'
-gem "mixing_board", git: "https://github.com/MICharisma/mixing_board.git", ref: "d35df4d75ed3075c5d916856e3d3b385d4648fea", require: "mixing_board/privileges"
+if ENV["MIXING_BOARD_PATH"]
+  gem "mixing_board", path: ENV.fetch("MIXING_BOARD_PATH")
+else
+  gem "mixing_board", git: "https://github.com/MICharisma/mixing_board.git", ref: "8f290acb7362f53de802d5be7b18c29e4d6ba34b"
+end
 gem 'pg'
 gem 'puma'
 gem 'aws-sdk-s3', require: false

@@ -24,6 +24,13 @@ RSpec.describe ListsController, type: :controller do
 
   before { sign_in scribe }
 
+  it "lists pending entries and tag proposals with review revision controls" do
+    TagProposal.create!(name: "Artifact deck", slug: "artifact", taggable: list, mage: mage)
+    get :review
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Artifact deck", "revision=1", "status=unreviewed")
+  end
+
   it 'resubmits edits to approved lists even without an audience parameter' do
     list.update!(privacy: :published)
     sign_out scribe
@@ -57,11 +64,12 @@ RSpec.describe ListsController, type: :controller do
   end
 
   it 'approves a list with a Turbo Stream response that removes it from review' do
-    put :approve, params: { id: list.id }, format: :turbo_stream
+    put :approve, params: { id: list.id, revision: 1, status: "unreviewed" }, format: :turbo_stream
 
     expect(response.media_type).to eq(Mime[:turbo_stream].to_s)
     expect(response.body).to include("target=\"#{ActionView::RecordIdentifier.dom_id(list, :approval_interface_for)}\"")
     expect(list.reload.privacy).to eq('published')
+    expect(MixingBoard::Decision.where(subject: list, actor: scribe, action: 'approve')).to exist
   end
 
   it 'updates a pin without leaving the current page for a Turbo Stream request' do

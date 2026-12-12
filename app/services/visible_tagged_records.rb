@@ -29,7 +29,8 @@ class VisibleTaggedRecords
 
   def visible_listed_item_ids
     if @mage&.admin?
-      ListedItem.remaining.select(:id)
+      items = ListedItem.remaining.where(list: visible_lists)
+      items.where.not(privacy: :draft).or(items.where(list: @mage.lists)).select(:id)
     elsif @mage
       own = ListedItem.remaining.joins(:list).where(lists: { mage_id: @mage.id }).select("listed_items.id")
       others = ListedItem.for_others.joins(:list).merge(List.visible).select("listed_items.id")

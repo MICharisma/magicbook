@@ -3,7 +3,6 @@
     <%= listed_item_display listed_item %>
     [in <%= link_to listed_item.list.name, listed_item.list %>]
     <%= tag.br %>
-    <%= link_to 'approve', approve_listed_item_path(listed_item), :data => { :turbo_method => :put, :turbo_stream => true } %>
-    <%= link_to 'reject', reject_listed_item_path(listed_item), :data => { :turbo_method => :put, :turbo_stream => true } %>
+    <%= render "lists/review_actions", record: listed_item %>
   <% end %>
 <% end %>

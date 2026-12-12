@@ -29,12 +29,24 @@ module Admin
 
       if @tag.new_record?
         @tag.assign_attributes(name: tag_params[:name], kind: "user")
+        unless current_mage.admin?
+          return respond_to_create_failure unless @tag.valid?
+
+          TagProposal.create!(mage: current_mage, taggable: @taggable, tag_context: @tag_context, name: @tag.name, slug: @tag.slug)
+          @tag_notice = "#{@tag.name} submitted for review."
+          return respond_to do |format|
+            format.turbo_stream { render :create }
+            format.html { redirect_to after_tagging_path(@taggable), notice: @tag_notice }
+          end
+        end
         unless @tag.save
           return respond_to_create_failure
         end
       end
 
       if @taggable
+        raise CanCan::AccessDenied if @tag.system? && !current_mage.admin?
+
         tagging = Tagging.find_or_initialize_by(tag: @tag, taggable: @taggable)
         tagging.mage ||= current_mage
         tagging.save!

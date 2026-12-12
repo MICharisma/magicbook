@@ -1,4 +1,5 @@
 class ListedItem < ApplicationRecord
+  include ListReview
   belongs_to :list
   belongs_to :content, :polymorphic => true, :optional => true
   has_many :taggings, as: :taggable, dependent: :destroy

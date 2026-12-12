@@ -74,10 +74,11 @@ RSpec.describe VisibleTaggedRecords do
     expect(visibility.lists_for(tag)).to contain_exactly(published_list)
   end
 
-  it "lets an admin see remaining tagged items and all tagged lists" do
+  it "keeps another mage's drafts out of admin tag results" do
     visibility = described_class.new(admin)
 
-    expect(visibility.listed_items_for(tag)).to contain_exactly(published_item, draft_item)
-    expect(visibility.lists_for(tag)).to contain_exactly(published_list, draft_list)
+    expect(visibility.listed_items_for(tag)).to contain_exactly(published_item)
+    expect(visibility.lists_for(tag)).to contain_exactly(published_list)
+    expect(visibility.counts_by_tag_id).to eq(tag.id => 2)
   end
 end

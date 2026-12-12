@@ -64,11 +64,15 @@ RSpec.describe Admin::TagsController, type: :controller do
       tag: { name: "Midrange" }
     }, format: :turbo_stream
 
+    proposal = TagProposal.find_by!(slug: "midrange")
+    expect(list.reload.tags).to be_empty
+    expect(Tag.where(slug: proposal.slug)).not_to exist
+    MixingBoard::Review.call(record: proposal, actor: admin, action: "approve", revision: 1, status: "pending")
     tag = context.tags.find_by!(slug: "midrange")
     expect(tag.kind).to eq("user")
     expect(list.reload.tags).to contain_exactly(tag)
     expect(response.media_type).to eq(Mime[:turbo_stream].to_s)
-    expect(response.body).to include("Midrange")
+    expect(response.body).to include("Midrange submitted for review.")
     expect(response.body).not_to include('value="Midrange"')
   end
 
@@ -99,6 +103,10 @@ RSpec.describe Admin::TagsController, type: :controller do
       tag: { name: "Tempo" }
     }, format: :turbo_stream
 
+    proposal = TagProposal.find_by!(slug: "tempo")
+    expect(list.reload.tags).to be_empty
+    expect(Tag.where(slug: proposal.slug)).not_to exist
+    MixingBoard::Review.call(record: proposal, actor: admin, action: "approve", revision: 1, status: "pending")
     tag = Tag.find_by!(slug: "tempo")
     expect(tag.tag_context).to eq(context)
     expect(tag.tag_context).not_to eq(era)
@@ -115,6 +123,10 @@ RSpec.describe Admin::TagsController, type: :controller do
       tag: { name: "Favorite" }
     }, format: :turbo_stream
 
+    proposal = TagProposal.find_by!(slug: "favorite")
+    expect(list.reload.tags).to be_empty
+    expect(Tag.where(slug: proposal.slug)).not_to exist
+    MixingBoard::Review.call(record: proposal, actor: admin, action: "approve", revision: 1, status: "pending")
     tag = Tag.find_by!(slug: "favorite")
     expect(tag.tag_context).to be_nil
     expect(list.reload.tags).to contain_exactly(tag)

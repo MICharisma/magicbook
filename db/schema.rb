@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_27_160000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_232000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -264,6 +264,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_160000) do
     t.text "designation"
     t.text "expression"
     t.uuid "list_id"
+    t.integer "moderation_revision", default: 1, null: false
     t.integer "ordering"
     t.integer "privacy"
     t.uuid "replacing"
@@ -277,6 +278,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_160000) do
     t.uuid "mage_id"
     t.uuid "magician_id"
     t.integer "mode"
+    t.integer "moderation_revision", default: 1, null: false
     t.string "name"
     t.integer "pin"
     t.integer "privacy"
@@ -345,6 +347,183 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_160000) do
     t.index ["confirmation_token"], name: "index_magicians_on_confirmation_token", unique: true
     t.index ["email"], name: "index_magicians_on_email", unique: true
     t.index ["reset_password_token"], name: "index_magicians_on_reset_password_token", unique: true
+  end
+
+  create_table "moderation_annotations", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "attribution", null: false
+    t.datetime "created_at", null: false
+    t.string "epistemic_grade"
+    t.string "kind", null: false
+    t.string "nuance_codes", default: [], null: false, array: true
+    t.string "promotion_gate", default: "eligible_with_annotation", null: false
+    t.uuid "source_decision_id", null: false
+    t.uuid "subject_id", null: false
+    t.string "subject_type", null: false
+    t.text "summary", null: false
+    t.datetime "superseded_at"
+    t.datetime "updated_at", null: false
+    t.index ["subject_type", "subject_id"], name: "idx_moderation_annotations_active_subject", where: "(superseded_at IS NULL)"
+  end
+
+  create_table "moderation_appeals", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "appellant_id", null: false
+    t.text "appellant_note"
+    t.string "appellant_type", null: false
+    t.datetime "created_at", null: false
+    t.uuid "resolution_decision_id"
+    t.datetime "resolved_at"
+    t.string "status", default: "open", null: false
+    t.uuid "subject_id", null: false
+    t.string "subject_type", null: false
+    t.uuid "target_decision_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["subject_type", "subject_id"], name: "one_open_appeal_per_subject", unique: true, where: "((status)::text = 'open'::text)"
+  end
+
+  create_table "moderation_authorizations", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "actor_id", null: false
+    t.string "actor_kind", default: "human", null: false
+    t.string "actor_type", null: false
+    t.string "capabilities", default: [], null: false, array: true
+    t.datetime "created_at", null: false
+    t.datetime "decided_at"
+    t.uuid "decided_by_id"
+    t.string "decided_by_type"
+    t.text "decision_reason"
+    t.datetime "expires_at"
+    t.integer "lock_version", default: 0, null: false
+    t.datetime "nominated_at"
+    t.uuid "nominated_by_id"
+    t.string "nominated_by_type"
+    t.text "nomination_reason"
+    t.text "revocation_reason"
+    t.datetime "revoked_at"
+    t.uuid "revoked_by_id"
+    t.string "revoked_by_type"
+    t.jsonb "scope", default: {}, null: false
+    t.datetime "starts_at"
+    t.string "status", default: "pending", null: false
+    t.datetime "updated_at", null: false
+    t.index ["actor_type", "actor_id", "status"], name: "idx_moderation_authorizations_actor_status"
+    t.index ["actor_type", "actor_id"], name: "idx_moderation_authorizations_one_active_per_actor", unique: true, where: "((status)::text = 'active'::text)"
+    t.index ["actor_type", "actor_id"], name: "idx_moderation_authorizations_one_pending_per_actor", unique: true, where: "((status)::text = 'pending'::text)"
+    t.index ["status", "created_at"], name: "idx_moderation_authorizations_status_created"
+  end
+
+  create_table "moderation_decisions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "action", null: false
+    t.uuid "actor_id"
+    t.string "actor_kind", null: false
+    t.jsonb "actor_metadata", default: {}, null: false
+    t.string "actor_type"
+    t.text "author_feedback"
+    t.datetime "created_at", null: false
+    t.string "decision_mode", default: "human", null: false
+    t.string "disposition", null: false
+    t.string "from_status"
+    t.text "internal_reason"
+    t.string "nuance_codes", default: [], null: false, array: true
+    t.string "policy_version"
+    t.jsonb "public_context"
+    t.string "request_key"
+    t.integer "revision", null: false
+    t.jsonb "roll_metadata", default: {}, null: false
+    t.string "severity", default: "none", null: false
+    t.jsonb "snapshot", default: {}, null: false
+    t.uuid "subject_id", null: false
+    t.string "subject_type", null: false
+    t.uuid "supersedes_decision_id"
+    t.string "to_status", null: false
+    t.index ["actor_type", "actor_id", "created_at"], name: "idx_moderation_decisions_actor"
+    t.index ["actor_type", "actor_id", "request_key"], name: "idx_moderation_decisions_request_key", unique: true, where: "(request_key IS NOT NULL)"
+    t.index ["subject_type", "subject_id", "created_at"], name: "idx_moderation_decisions_subject"
+  end
+
+  create_table "moderation_escalations", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "captured_status", null: false
+    t.datetime "created_at", null: false
+    t.integer "lock_version", default: 0, null: false
+    t.text "reason", null: false
+    t.string "request_key", null: false
+    t.uuid "requested_by_id", null: false
+    t.string "requested_by_type", null: false
+    t.string "resolution"
+    t.uuid "resolution_decision_id"
+    t.text "resolution_reason"
+    t.datetime "resolved_at"
+    t.uuid "resolved_by_id"
+    t.string "resolved_by_type"
+    t.integer "revision", null: false
+    t.jsonb "snapshot", default: {}, null: false
+    t.uuid "subject_id", null: false
+    t.string "subject_label"
+    t.uuid "subject_owner_id"
+    t.string "subject_owner_type"
+    t.string "subject_type", null: false
+    t.datetime "updated_at", null: false
+    t.index ["requested_by_type", "requested_by_id", "request_key"], name: "idx_moderation_escalations_request_key", unique: true
+    t.index ["subject_type", "subject_id"], name: "one_open_escalation_per_subject", unique: true, where: "(resolved_at IS NULL)"
+  end
+
+  create_table "moderation_reports", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.text "note"
+    t.string "reason", null: false
+    t.uuid "reporter_id"
+    t.string "reporter_type"
+    t.string "resolution"
+    t.uuid "resolution_decision_id"
+    t.datetime "resolved_at"
+    t.uuid "resolved_by_id"
+    t.string "resolved_by_type"
+    t.uuid "subject_id", null: false
+    t.string "subject_type", null: false
+    t.datetime "updated_at", null: false
+    t.index ["resolved_at", "subject_type", "subject_id"], name: "idx_moderation_reports_resolved_subject"
+    t.index ["subject_type", "subject_id", "reporter_type", "reporter_id"], name: "idx_moderation_reports_open_reporter", unique: true, where: "(resolved_at IS NULL)"
+  end
+
+  create_table "moderation_screenings", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.jsonb "hazards", default: {}, null: false
+    t.integer "latency_ms"
+    t.string "mode", null: false
+    t.string "model", null: false
+    t.boolean "override_locked", default: false, null: false
+    t.string "policy_version", null: false
+    t.string "provider", null: false
+    t.integer "revision", null: false
+    t.float "risk_score"
+    t.jsonb "roll_metadata", default: {}, null: false
+    t.uuid "subject_id", null: false
+    t.string "subject_type", null: false
+    t.string "text_digest", null: false
+    t.string "top_hazard"
+    t.string "verdict", null: false
+    t.index ["subject_type", "subject_id", "revision", "created_at"], name: "idx_moderation_screenings_subject_rev"
+    t.index ["text_digest", "policy_version"], name: "idx_moderation_screenings_digest_policy"
+  end
+
+  create_table "moderation_signals", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "actor_id", null: false
+    t.string "actor_kind", default: "human", null: false
+    t.string "actor_type", null: false
+    t.datetime "created_at", null: false
+    t.uuid "decision_id"
+    t.string "idempotency_key", null: false
+    t.string "nuance_codes", default: [], null: false, array: true
+    t.datetime "occurred_at", null: false
+    t.uuid "reversal_of_signal_id"
+    t.string "role", null: false
+    t.string "severity", default: "none", null: false
+    t.string "signal_kind", null: false
+    t.string "subject_category", null: false
+    t.uuid "subject_id", null: false
+    t.string "subject_type", null: false
+    t.datetime "transported_at"
+    t.index ["actor_type", "actor_id", "role", "occurred_at"], name: "idx_moderation_signals_actor_role_time"
+    t.index ["idempotency_key"], name: "idx_moderation_signals_idempotency", unique: true
+    t.index ["transported_at"], name: "idx_moderation_signals_untransported", where: "(transported_at IS NULL)"
   end
 
   create_table "muggles", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -599,6 +778,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_160000) do
     t.index ["slug"], name: "index_tag_contexts_on_slug", unique: true
   end
 
+  create_table "tag_proposals", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.uuid "mage_id", null: false
+    t.string "moderation_status", default: "pending", null: false
+    t.string "name", null: false
+    t.string "slug", null: false
+    t.uuid "tag_context_id"
+    t.uuid "taggable_id", null: false
+    t.string "taggable_type", null: false
+    t.datetime "updated_at", null: false
+    t.index ["mage_id"], name: "index_tag_proposals_on_mage_id"
+    t.index ["tag_context_id"], name: "index_tag_proposals_on_tag_context_id"
+    t.index ["taggable_type", "taggable_id"], name: "index_tag_proposals_on_taggable"
+  end
+
   create_table "taggings", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.datetime "created_at", null: false
     t.uuid "mage_id"
@@ -644,6 +838,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_160000) do
   add_foreign_key "invitations", "mages", column: "inviter_id"
   add_foreign_key "invitations", "purchases"
   add_foreign_key "lists", "mages"
+  add_foreign_key "moderation_annotations", "moderation_decisions", column: "source_decision_id", on_delete: :restrict
+  add_foreign_key "moderation_appeals", "moderation_decisions", column: "resolution_decision_id", on_delete: :nullify
+  add_foreign_key "moderation_appeals", "moderation_decisions", column: "target_decision_id", on_delete: :restrict
+  add_foreign_key "moderation_decisions", "moderation_decisions", column: "supersedes_decision_id", on_delete: :nullify
+  add_foreign_key "moderation_escalations", "moderation_decisions", column: "resolution_decision_id", on_delete: :nullify
+  add_foreign_key "moderation_reports", "moderation_decisions", column: "resolution_decision_id", on_delete: :nullify
+  add_foreign_key "moderation_signals", "moderation_decisions", column: "decision_id", on_delete: :nullify
+  add_foreign_key "moderation_signals", "moderation_signals", column: "reversal_of_signal_id", on_delete: :nullify
   add_foreign_key "passkeys", "mages"
   add_foreign_key "purchased_books", "books"
   add_foreign_key "purchased_books", "purchases"
@@ -662,6 +864,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_160000) do
   add_foreign_key "table_of_contents", "sections"
   add_foreign_key "tag_context_color_overrides", "mages"
   add_foreign_key "tag_context_color_overrides", "tag_contexts"
+  add_foreign_key "tag_proposals", "mages"
+  add_foreign_key "tag_proposals", "tag_contexts"
   add_foreign_key "taggings", "mages"
   add_foreign_key "taggings", "tags"
   add_foreign_key "tags", "tag_contexts"

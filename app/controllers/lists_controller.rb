@@ -1,4 +1,5 @@
 class ListsController < ApplicationController
+  include ReviewsLists
   load_and_authorize_resource :except => :faq
   
   def new
@@ -65,17 +66,13 @@ class ListsController < ApplicationController
   end
   
   def review
-    @lists = List.unreviewed
+    @tag_proposals = MixingBoard::Queue.call(actor: current_mage, types: ["TagProposal"])
+    @lists = MixingBoard::Queue.call(actor: current_mage, types: ["List"])
   end
   
   def approve
-    @list = List.find params[:id]
-    case @list.privacy
-    when 'unreviewed'
-      @list.update_attribute :privacy, 'published'
-    when 'unreviewed_secret'
-      @list.update_attribute :privacy, 'secret'
-    end
+    review_list_content(@list)
+    return if performed?
 
     respond_to do |format|
       format.turbo_stream
@@ -84,8 +81,8 @@ class ListsController < ApplicationController
   end
   
   def reject
-    @list = List.find params[:id]
-    @list.update_attribute :privacy, 'rejected'
+    review_list_content(@list)
+    return if performed?
 
     respond_to do |format|
       format.turbo_stream

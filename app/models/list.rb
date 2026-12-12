@@ -1,4 +1,5 @@
 class List < ApplicationRecord
+  include ListReview
   include UuidSlugParam
 
   belongs_to :mage
@@ -23,7 +24,7 @@ class List < ApplicationRecord
   scope :published, lambda { where :privacy => :published }
   scope :visible, -> { published }
   scope :visible_to, ->(viewer) {
-    next all if viewer&.admin?
+    next where.not(privacy: :draft).or(where(mage: viewer)) if viewer&.admin?
     next published unless viewer
 
     published.or(where(mage: viewer, privacy: [:draft, :unreviewed, :unreviewed_secret, :secret]))
@@ -43,7 +44,8 @@ class List < ApplicationRecord
   end
   
   def items_for mage
-    return ordered_items if mage&.admin? || mage == self.mage
+    return ordered_items if mage == self.mage
+    return ordered_items.where.not(privacy: :draft) if mage&.admin?
 
     if mage && mage.received_invitations.where(inviter: self.mage).exists?
       ordered_items.for_invitees

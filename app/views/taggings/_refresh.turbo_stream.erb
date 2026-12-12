@@ -1,5 +1,6 @@
 <%= turbo_stream.replace dom_id(@taggable, :applied_tags) do %>
   <%= applied_tags_for(@taggable) %>
+  <% if @tag_notice %><p role="status"><%= @tag_notice %></p><% end %>
 <% end %>
 <%= turbo_stream.replace dom_id(@taggable, :apply_tag) do %>
   <%= apply_existing_tag_to(@taggable) %>

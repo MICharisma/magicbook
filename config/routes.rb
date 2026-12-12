@@ -79,6 +79,12 @@ Rails.application.routes.draw do
       get :claim
     end
   end
+  resources :tag_proposals, only: [] do
+    member do
+      put :approve
+      put :reject
+    end
+  end
   resources :lists do
     resources :listed_items
     collection do

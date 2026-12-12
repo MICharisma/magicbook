@@ -21,6 +21,17 @@ RSpec.describe "Tags", type: :request do
     create_featured_book!
   end
 
+  it "publishes a new tag only after another reviewer approves it" do
+    proposal = TagProposal.create!(mage: owner, taggable: list, name: "Combo", slug: "combo")
+    sign_in Mage.create!(admin: true, email: "tag-scribe@example.com", password: "password123", confirmed_at: Time.current)
+    put approve_tag_proposal_path(proposal), params: { revision: 1, status: "pending" }, as: :turbo_stream
+    expect(response).to have_http_status(:ok)
+    expect(proposal.reload.moderation_status).to eq("approved")
+    expect(list.tags.sole.name).to eq("Combo")
+    expect(MixingBoard::Decision.where(subject: proposal).sole.action).to eq("approve")
+    expect(MixingBoard::Decision.where(subject: list.taggings.sole)).to be_empty
+  end
+
   it "lists tags by style and links each tag to its page" do
     get tags_path
 
