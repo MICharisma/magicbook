@@ -21,8 +21,14 @@ class List < ApplicationRecord
   scope :alphabetical, lambda { order :name }
   scope :randomized, lambda { order "" }
   scope :published, lambda { where :privacy => :published }
-  scope :visible, lambda { where :privacy => [:unreviewed, :published] }
-  scope :visible_to, lambda { |mage| where :privacy => [:unreviewed_secret, :secret], :mage_id => mage.id }
+  scope :visible, -> { published }
+  scope :visible_to, ->(viewer) {
+    next all if viewer&.admin?
+    next published unless viewer
+
+    published.or(where(mage: viewer, privacy: [:draft, :unreviewed, :unreviewed_secret, :secret]))
+      .or(where(mage_id: viewer.received_invitations.select(:inviter_id), privacy: :secret))
+  }
   scope :unreviewed, lambda { where :privacy => [:unreviewed, :unreviewed_secret] }
   scope :in_draft, lambda { where :privacy => :draft }
   scope :with_cards_legal_in, ->(format) { joins(listed_items: :cards).merge(Card.legal_in(format)).distinct }
@@ -37,7 +43,9 @@ class List < ApplicationRecord
   end
   
   def items_for mage
-    if mage.received_invitations.where(inviter: self.mage).exists?
+    return ordered_items if mage&.admin? || mage == self.mage
+
+    if mage && mage.received_invitations.where(inviter: self.mage).exists?
       ordered_items.for_invitees
     else
       ordered_items.for_others

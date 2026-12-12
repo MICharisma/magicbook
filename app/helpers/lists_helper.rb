@@ -1,5 +1,7 @@
 module ListsHelper
   def display_list list
+    return ''.html_safe unless List.visible_to(current_mage).exists?(list.id)
+
     div_for list do
       div_for(list, :masthead_of) do
         div_for(list, :name_of) do

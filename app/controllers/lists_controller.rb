@@ -16,14 +16,9 @@ class ListsController < ApplicationController
   end
   
   def show
-    @list = List.find params[:id]
-    @listed_items = if current_mage&.admin? || current_mage == @list.mage
-      @list.ordered_items
-    elsif current_mage
-      @list.items_for current_mage
-    else
-      @list.published_items
-    end
+    return head :not_found unless List.visible_to(current_mage).exists?(@list.id)
+
+    @listed_items = @list.items_for(current_mage)
     if params[:sort] == 'alpha'
       @listed_items = @listed_items.sort_by { |listed_item| listed_item.plaintext_name }
     end
@@ -59,17 +54,12 @@ class ListsController < ApplicationController
     else
       sorting_scope = :randomized
     end
-    @examplary = List.examplary.send(sorting_scope)
-    @prominent = List.prominent.send(sorting_scope)
-    @suggestion_seeking = List.suggestion_seeking.send(sorting_scope)
-    @deferred = List.deferred.send(sorting_scope)
-    @lists = if current_mage&.admin?
-      List.send(sorting_scope).all
-    elsif current_mage
-      List.send(sorting_scope).visible + List.send(sorting_scope).visible_to(current_mage) + current_mage.lists.in_draft
-    else
-      List.send(sorting_scope).published
-    end
+    visible = List.visible_to(current_mage).public_send(sorting_scope)
+    @examplary = visible.examplary
+    @prominent = visible.prominent
+    @suggestion_seeking = visible.suggestion_seeking
+    @deferred = visible.deferred
+    @lists = visible
     @lists = @lists - (@examplary + @prominent + @suggestion_seeking + @deferred)
     @lists = Kaminari.paginate_array(@lists).page(params[:page]).per(27)
   end
@@ -104,6 +94,15 @@ class ListsController < ApplicationController
   end
   
   def list_params
-    params.require(:list).permit :name, :description, :mode, :privacy, :suggestability, :pin
+    attributes = params.require(:list).permit(:name, :description, :mode, :privacy, :suggestability)
+    attributes[:pin] = params[:list][:pin] if current_mage&.admin? && params[:list].key?(:pin)
+    unless current_mage&.admin?
+      requested = attributes[:privacy].presence || @list&.privacy
+      case requested
+      when 'published', List.privacies[:published] then attributes[:privacy] = 'unreviewed'
+      when 'secret', List.privacies[:secret] then attributes[:privacy] = 'unreviewed_secret'
+      end
+    end
+    attributes
   end
 end

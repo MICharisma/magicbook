@@ -42,7 +42,8 @@ RSpec.describe "Tags", type: :request do
     get tag_path(commander)
 
     expect(response).to have_http_status(:ok)
-    expect(response.body).to include("Commander", "Visible card", "Published tagged list", "Unreviewed tagged list")
+    expect(response.body).to include("Commander", "Visible card", "Published tagged list")
+    expect(response.body).not_to include("Unreviewed tagged list")
     expect(response.body).to include(list_path(list))
     expect(response.body).not_to include("Draft card")
   end

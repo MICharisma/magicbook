@@ -18,14 +18,7 @@ class VisibleTaggedRecords
   end
 
   def visible_lists
-    if @mage&.admin?
-      List.all
-    elsif @mage
-      List.where(privacy: [:unreviewed, :published])
-        .or(List.where(mage_id: @mage.id, privacy: [:draft, :unreviewed, :unreviewed_secret, :published, :secret]))
-    else
-      List.visible
-    end
+    List.visible_to(@mage)
   end
 
   def visible_listed_items

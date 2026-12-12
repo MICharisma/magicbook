@@ -2,12 +2,15 @@ class ListedItemsController < ApplicationController
   load_and_authorize_resource :except => :create
   
   def new
-    @list = List.find params[:list_id]
+    @list = List.visible_to(current_mage).find(params[:list_id])
   end
   
   def create
     @listed_item = ListedItem.new listed_item_params
-    @listed_item.list = List.find(params[:list_id])
+    @listed_item.list = List.visible_to(current_mage).find(params[:list_id])
+    unless current_mage&.admin? || current_mage == @listed_item.list.mage
+      @listed_item.privacy = 'suggested'
+    end
     if current_mage&.admin?
       if @listed_item.privacy == 'unreviewed'
         @listed_item.privacy = 'published'
@@ -16,7 +19,7 @@ class ListedItemsController < ApplicationController
       end
     end
     @listed_item.save if can? :create, @listed_item
-    @replaced_listed_item = ListedItem.find_by(:id => @listed_item.replacing) if @listed_item.replacing.present?
+    @replaced_listed_item = @listed_item.list.items_for(current_mage).find_by(id: @listed_item.replacing) if @listed_item.replacing.present?
     ListMailer.suggested(@listed_item.id).deliver_later if @listed_item.privacy == 'suggested' && @listed_item.list.suggestability == 'notify'
 
     respond_to do |format|
@@ -37,6 +40,8 @@ class ListedItemsController < ApplicationController
   
   def suggest_revision
     @existing_listed_item = ListedItem.find params[:id]
+    list = @existing_listed_item.list
+    return head :not_found unless List.visible_to(current_mage).exists?(list.id) && list.items_for(current_mage).exists?(@existing_listed_item.id)
     
     @listed_item = ListedItem.new @existing_listed_item.attributes.slice('designation', 'expression', 'list_id', 'content_type', 'content_id').merge('replacing' => @existing_listed_item.id)
     
@@ -138,6 +143,14 @@ class ListedItemsController < ApplicationController
   end
   
   def listed_item_params
-    params.require(:listed_item).permit(:designation, :expression, :content_type, :content_id, :ordering, :privacy, :replacing)
+    attributes = params.require(:listed_item).permit(:designation, :expression, :content_type, :content_id, :ordering, :privacy, :replacing)
+    unless current_mage&.admin?
+      requested = attributes[:privacy].presence || @listed_item&.privacy
+      case requested
+      when 'published', ListedItem.privacies[:published] then attributes[:privacy] = 'unreviewed'
+      when 'secret', ListedItem.privacies[:secret] then attributes[:privacy] = 'unreviewed_secret'
+      end
+    end
+    attributes
   end
 end

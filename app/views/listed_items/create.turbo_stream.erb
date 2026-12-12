@@ -1,6 +1,6 @@
 <% if current_mage && @listed_item.persisted? %>
   <%= turbo_stream.replace dom_id(@listed_item.list, :listed_items_in) do %>
-    <%= listed_items_for @listed_item.list, @listed_item.list.ordered_items %>
+    <%= listed_items_for @listed_item.list %>
   <% end %>
   <%= turbo_stream.replace dom_id(@listed_item.list, :new_item_adder_for) do %>
     <%= listed_item_adder @listed_item.list %>

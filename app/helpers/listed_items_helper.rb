@@ -166,15 +166,9 @@ module ListedItemsHelper
   end
   
   def visible_items_for list
-    if current_mage&.admin? || current_mage == list.mage
-      list.ordered_items
-    elsif current_mage
-      list.items_for current_mage
-    else
-      list.published_items
-    end
+    list.items_for(current_mage)
   end
-  
+
   def paragraph_picker paragraphs
     select_tag 'listed_item[content_id]', options_from_collection_for_select(paragraphs, :id, :lead), :include_blank => true
   end

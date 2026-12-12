@@ -24,6 +24,28 @@ RSpec.describe ListsController, type: :controller do
 
   before { sign_in scribe }
 
+  it 'resubmits edits to approved lists even without an audience parameter' do
+    list.update!(privacy: :published)
+    sign_out scribe
+    sign_in mage
+    patch :update, params: { id: list.id, list: { name: 'Draft favorites' } }
+    expect(list.reload).to be_unreviewed
+  end
+
+  it 'keeps pending pinned lists off the index and direct URLs until approval' do
+    list.update!(pin: :prominent)
+    sign_out scribe
+    get :index
+    expect(response.body).not_to include(list.name)
+    get :show, params: { id: list.to_param }
+    expect(response).to have_http_status(:not_found)
+    sign_in mage
+    get :show, params: { id: list.to_param }
+    expect(response.body).to include(list.name)
+    patch :update, params: { id: list.id, list: { privacy: 'published' } }
+    expect(list.reload).to be_unreviewed
+  end
+
   it 'puts the add-item control inside the adder Turbo Frame on the list page' do
     sign_in mage
     get :show, params: { id: list.id }

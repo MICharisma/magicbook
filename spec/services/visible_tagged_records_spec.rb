@@ -47,7 +47,7 @@ RSpec.describe VisibleTaggedRecords do
     expect(visibility.counts_by_tag_id).to eq(tag.id => 2)
   end
 
-  it "lets guests see unreviewed public lists, but not secrets" do
+  it "keeps unreviewed and secret lists off public tag pages" do
     secret_list = List.create!(name: "Secret list", mage: owner, privacy: :secret)
     unreviewed_list = List.create!(name: "Unreviewed list", mage: owner, privacy: :unreviewed)
     secret_list.taggings.create!(tag: tag, mage: owner)
@@ -55,7 +55,8 @@ RSpec.describe VisibleTaggedRecords do
 
     visibility = described_class.new(nil)
 
-    expect(visibility.lists_for(tag)).to contain_exactly(published_list, unreviewed_list)
+    expect(visibility.lists_for(tag)).to contain_exactly(published_list)
+    expect(described_class.new(reader).lists_for(tag)).to contain_exactly(published_list)
   end
 
   it "lets an owner see their unpublished tagged records" do

@@ -16,6 +16,17 @@ RSpec.describe ListedItemsController, type: :controller do
 
   before { sign_in mage }
 
+  it 'keeps owner submissions and edits pending until review' do
+    post :create, params: { list_id: list.to_param, listed_item: { designation: 'Forest', privacy: 'published' } }
+    item = list.listed_items.sole
+    expect(item).to be_unreviewed
+    expect(list.items_for(nil)).to be_empty
+    expect(list.ordered_items.for_invitees).to be_empty
+    item.update!(privacy: :published)
+    patch :update, params: { id: item.id, listed_item: { designation: 'Swamp' } }
+    expect(item.reload).to be_unreviewed
+  end
+
   it 'renders the new item form in the matching Turbo Frame' do
     get :new, params: { list_id: list.to_param }
 
@@ -42,6 +53,13 @@ RSpec.describe ListedItemsController, type: :controller do
     let!(:notify_list) { List.create!(mage: mage, name: 'Suggestions list', privacy: :published, suggestability: :notify) }
 
     before { sign_out mage }
+
+    it 'does not show an unreviewed item in the suggestion form' do
+      pending = notify_list.listed_items.create!(designation: 'New deck idea', privacy: :unreviewed)
+      get :suggest_revision, params: { id: pending.id }
+      expect(response).to have_http_status(:not_found)
+      expect(response.body).not_to include(pending.designation)
+    end
 
     it 'accepts an anonymous suggestion with a slugged list param without crashing' do
       expect do
