@@ -17,6 +17,10 @@ module CardCatalog
     # Downloads Scryfall's Default Cards JSONL file, which contains English card
     # printings. This is intentionally a bulk operation, not a per-card lookup.
     def call
+      InEarMonitor.measure(:catalog_import) { download_and_ingest }
+    end
+
+    private def download_and_ingest
       set_release_dates = scryfall_set_release_dates
 
       Tempfile.create(["magicbook-scryfall-default-cards", ".jsonl.gz"], binmode: true) do |file|

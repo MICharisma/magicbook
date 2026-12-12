@@ -1,4 +1,12 @@
 GIT
+  remote: https://github.com/MICharisma/in_ear_monitor.git
+  revision: 8c5234ec4537fd89f16e2b5720b3e33ac128b611
+  ref: 8c5234ec4537fd89f16e2b5720b3e33ac128b611
+  specs:
+    in_ear_monitor (0.1.0)
+      activesupport (>= 8.1, < 9)
+
+GIT
   remote: https://github.com/MICharisma/mixing_board.git
   revision: 8f290acb7362f53de802d5be7b18c29e4d6ba34b
   ref: 8f290acb7362f53de802d5be7b18c29e4d6ba34b
@@ -481,6 +489,7 @@ DEPENDENCIES
   faker
   flag_shih_tzu
   google-analytics-rails
+  in_ear_monitor!
   jbuilder
   json
   kaminari
