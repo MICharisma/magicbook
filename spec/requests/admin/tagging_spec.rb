@@ -76,6 +76,11 @@ RSpec.describe "Admin tagging", type: :request do
       tag: { name: "Commander" }
     }, as: :turbo_stream
 
+    proposal = TagProposal.find_by!(name: "Commander", mage: owner)
+    expect(owned_list.reload.tags).to be_empty
+    expect(Tag.where(name: "Commander")).not_to exist
+    sign_in admin
+    put approve_tag_proposal_path(proposal), params: { revision: 1, status: "pending" }, as: :turbo_stream
     tag = Tag.find_by!(name: "Commander")
     expect(tag.tag_context).to eq(format)
     expect(tag.tag_context).not_to eq(era)
@@ -98,10 +103,15 @@ RSpec.describe "Admin tagging", type: :request do
       tag: { name: "Favorite" }
     }, as: :turbo_stream
 
+    expect(response.body).to include("Favorite submitted for review.")
+    expect(response.body).not_to include("tagging-chip-context")
+    proposal = TagProposal.find_by!(name: "Favorite", mage: owner)
+    expect(owned_list.reload.tags).to be_empty
+    expect(Tag.where(name: "Favorite")).not_to exist
+    sign_in admin
+    put approve_tag_proposal_path(proposal), params: { revision: 1, status: "pending" }, as: :turbo_stream
     tag = Tag.find_by!(name: "Favorite")
     expect(tag.tag_context).to be_nil
     expect(owned_list.reload.tags).to contain_exactly(tag)
-    expect(response.body).to include("Favorite")
-    expect(response.body).not_to include("tagging-chip-context")
   end
 end

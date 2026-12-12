@@ -1,4 +1,4 @@
-ruby '4.0.9'
+ruby '4.0.10'
 source 'https://rubygems.org'
 
 git_source(:github) do |repo_name|
@@ -6,7 +6,7 @@ git_source(:github) do |repo_name|
   "https://github.com/#{repo_name}.git"
 end
 
-gem 'rails', '~> 8.1.3'
+gem 'rails', '~> 8.1.4', '>= 8.1.4.1'
 if ENV["MIXING_BOARD_PATH"]
   gem "mixing_board", path: ENV.fetch("MIXING_BOARD_PATH")
 else
@@ -72,4 +72,4 @@ gem 'tzinfo-data', platforms: %i[windows jruby]
 
 gem "vite_rails", "~> 3.11"
 
-gem "postshiba", git: "https://github.com/postshiba/postshiba-ruby.git", ref: "9c2c5f3585c196f663495b7e2adcd5b9341fdf55"
+gem "postshiba", git: "https://github.com/postshiba/postshiba-ruby.git", ref: "87c93924549c136c94b0285c8e0ffc7c07c4624c"
