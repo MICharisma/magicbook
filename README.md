@@ -102,56 +102,6 @@ Set secrets through your environment or Railway variables; never commit them. Th
 | `RAILWAY_S3_BUCKET` | Bucket used by Active Storage. |
 | `RAILWAY_S3_ENDPOINT` | Railway S3-compatible endpoint. |
 
-## Books and purchases
-
-Books store their price as `price_cents`; the existing catalog defaults to `$5.00`. The book editor exposes this as **Price (cents)**. Checkout submits the selected book ID, while the server calculates the Stripe amount from the persisted book record. Do not trust a price submitted by the browser.
-
-The current Stripe path is Stripe’s legacy Checkout/Charges flow. It is functional, but new payment work should migrate it to Checkout Sessions.
-
-## Background jobs
-
-Solid Queue uses the application PostgreSQL database; it does not need Redis for jobs. Mailers use `deliver_later`, and the worker is started with `bin/jobs`. The default queue configuration is in `config/queue.yml`; it includes the recurring cleanup of finished job records from `config/recurring.yml`.
-
-Production needs a separate Railway worker service running `bin/jobs`. Keep it deployed alongside the web service before relying on queued mail or future PDF generation.
-
-## Card catalog
-
-The primary catalog relationships are:
-
-```text
-CardConcept ──< Card (a printing) >── CardSet
-     │                                 │
-     └──< CardFunctionAssignment >── CardFunction
-
-CardSet ──< FormatSet >── Format
-```
-
-- `Card` is a particular printing: its set, collector number, image, and legacy Multiverse ID belong here. Lists point to printings.
-- `CardConcept` represents the shared game object across printings. It stores Scryfall’s Oracle ID, Oracle text, and keywords.
-- `CardFunction` is a directed acyclic taxonomy. A function may sit under multiple broader functions—for example, **Fight** belongs under both creature combat and damage removal.
-- `CardSet` has a Scryfall set type and a broader browse category. `Format` is related to sets through `FormatSet`.
-- A `FormatSet` may carry `legal_from` and `legal_until` dates; a blank date leaves that end open, and `legal_until` is the first day the set is no longer legal. Legality queries only count sets whose window includes today, so a rotation is recorded ahead of time by dating the departing sets. The Standard seed dates the sets leaving on January 29, 2027.
-
-### Refresh Scryfall data
-
-The normal importer downloads Scryfall’s public **Default Cards** bulk JSONL file. It chooses one ordinary printing per card/set, avoids premium variants where possible, preserves list links through legacy Multiverse IDs, and updates Oracle text on the shared concept. Set release dates come from Scryfall's set list, since a card added to a set later carries its own date.
-
-```sh
-bundle exec rake cards:ingest:scryfall
-```
-
-No Scryfall API key is required. This is a full catalog refresh and can take several minutes.
-
-### Seed the current Standard taxonomy
-
-After the catalog import, seed the current Standard environment and its baseline function classifications:
-
-```sh
-bundle exec rails db:seed
-```
-
-The seed is idempotent. It creates/updates the Standard format, connects its sets, creates the function graph, and applies the seeded function assignments using Oracle text and keywords.
-
 ## Tests and checks
 
 Run focused tests while working on a subsystem:
@@ -199,3 +149,7 @@ Do not treat a queued build as a successful release. Confirm the newest deployme
 Transactional mail setup and development capture: [Configure transactional email](docs/email.md).
 
 Google account entry points and reusable button: [Google sign-in](docs/google-sign-in.md).
+
+## Architecture and roadmap in Linear
+
+- [Ways We Mage · The book, the catalog and the next reader](https://linear.app/magicbook/document/ways-we-mage-the-book-the-catalog-and-the-next-reader-e4a5e46fa0a0)
