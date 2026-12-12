@@ -10,26 +10,6 @@ module ApplicationHelper
     end
   end
   
-  def shelf
-    tag.div :class => 'header_links' do
-      if current_mage
-        link_to('Free Chapter', free_book_chapters_path(Book.featured)) +
-        link_to('Bookshelf', books_path, :class => 'bookshelf') +
-        link_to('Lists', lists_path, :class => 'bookshelf') +
-        link_to('Tags', tags_path, :class => 'bookshelf') +
-        link_to('Sets', card_sets_path, :class => 'bookshelf') +
-        link_to('Functions', card_functions_path, :class => 'bookshelf')
-      else
-        link_to('Free Chapter', free_book_chapters_path(Book.featured)) +
-        link_to('Bookshelf', books_path, :class => 'bookshelf') +
-        link_to('Lists', lists_path, :class => 'bookshelf') +
-        link_to('Tags', tags_path, :class => 'bookshelf') +
-        link_to('Sets', card_sets_path, :class => 'bookshelf') +
-        link_to('Functions', card_functions_path, :class => 'bookshelf')
-      end
-    end
-  end
-  
   def navigation_links
     links = [
       link_to('home', root_url),
@@ -57,17 +37,6 @@ module ApplicationHelper
     div_for obj, opts.merge(:data => {"#{obj.class.name.downcase}_id" => obj.id}.merge(opts[:data]||{}), :class => "div_with_data #{opts[:class]}"), &block
   end
   
-  def site_logo
-    tag.div :id => 'logo_holder' do
-      tag.div(:class => 'hex', :id => 'site_title') do
-        link_to(image_tag(asset_path('ways we mage logo.png'), :id => 'site_logo', :class => 'hex'), root_url)
-      end +
-      tag.div(:id => 'site_subtitle') do
-        "#{Book.featured.formatted_price} books and crowd-sourced listicles about Magic"
-      end
-    end
-  end
-  
   def contact_us_link
     mail_to ENV['CUSTOMER_SUPPORT_EMAIL_ADDRESS'], 'Contact Us', :encode => 'javascript'
   end
@@ -91,7 +60,7 @@ module ApplicationHelper
     tag.meta(:property => 'og:url', :content => root_url) +
     tag.meta(:property => 'og:type', :content => 'website') +
     tag.meta(:property => 'og:title', :content => 'Ways We Mage') +
-    tag.meta(:property => 'og:description', :content => "#{Book.featured.formatted_price} ebooks and crowd-sourced listicles about Magic") +
+    tag.meta(:property => 'og:description', :content => "Books, community lists and a card catalog for Magic: The Gathering readers and writers.") +
     tag.meta(:property => 'og:image', :content => asset_url('ways-we-mage-logo-vertical.png'))
   end
 

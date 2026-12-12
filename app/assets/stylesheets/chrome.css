@@ -2,38 +2,6 @@
   --display-font: "Beleren Bold", Cinzel, Georgia, serif;
 }
 
-#logo_holder {
-  text-align: center;
-  clear: both;
-}
-
-#logo_holder #site_subtitle {
-  font-family: Cabin;
-  font-size: 1.3em;
-}
-
-#logo_holder #site_title {
-  display: inline-block;
-  width: 60%;
-  -webkit-clip-path: polygon(6% 0%, 94% 0%, 100% 50%, 94% 100%, 6% 100%, 0% 50%);
-}
-
-#logo_holder #site_title #site_logo {
-  width: 100%;
-  transition: background-color 4s;
-  border-radius: 10px;
-}
-
-#logo_holder #site_title #site_logo:hover {
-  background-color: #ED88F3;
-}
-
-#ways_we_mage_socially {
-  position: absolute;
-  top: 60px;
-  right: 30px;
-}
-
 #ways_we_mage_socially img {
   width: 24px;
 }

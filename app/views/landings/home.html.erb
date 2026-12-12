@@ -1,36 +1,56 @@
-<section id="homepage">
-  <section id="introduction">
-    <section>
-      Ways We Enjoy Magic Cards is a new book about Magic, the world's best and most popular card game.
-    </section>
-  
-    <section>
-      It describes 20 ways to enjoy Magic and its culture.  Nine of them are free, and most are affordable.
-    </section>
-  </section>
-  <%= wwemc_purchase "I want the book" %>
-  
-  <section id="license">
-    <section>
-      When you buy the book, you get to send it to 4 friends.
-    </section>
-  
-    <section>
-      You'll receive a PDF and access to the online edition.  Since not everyone can make purchases online, we make a free <%= link_to 'chapter', free_book_chapters_path(Book.featured) %> available every day.
-    </section>
-  </section>
-  <%= wwemc_purchase "I will buy the book!" %>
-  <section id="explanation">
-    <section>
-      Magic: The Gathering was first played 25 years ago.  It rapidly spread, gradually developed, and after a couple big ups and downs, it has grown to a new peak.
-    </section>
-  
-    <section>
-      Magic is not one game, but a framework for various formats, each of which creates different trends and challenges.  Ways We Enjoy Magic Cards will help you and your loved ones find formats that are fun for every occasion.
-    </section>
-  </section>
-  <%= wwemc_purchase "Ready for fun." %>
-</section>
 <% content_for :open_graph do %>
   <%= open_graph_tags %>
 <% end %>
+<% book = Book.featured %>
+<main class="mage-library">
+  <section class="story">
+    <%= image_tag 'enchanted-library.webp', alt: '', fetchpriority: 'high' %>
+    <div class="story-copy">
+      <p class="folio">Magic: The Gathering</p>
+      <h1>More ways to<br>play <em>Magic.</em></h1>
+      <p>Discover books, lists and new ways to play with the cards you already own.</p>
+      <%= link_to free_book_chapters_path(book), class: 'ink-button' do %>
+        <svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6" aria-hidden="true">
+          <path d="M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21"/>
+        </svg>
+        Free Chapter
+      <% end %>
+      <%= link_to "Browse books", books_path, class: 'ink-link' %>
+    </div>
+  </section>
+  <nav class="destinations" aria-label="Explore Ways We Mage">
+    <%= link_to books_path do %>
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M10 22 37 12 56 19V25L29 36 10 29Q6 26 10 22ZM10 22 29 29 56 19M29 29V36M14 31 8 35Q5 39 9 42L30 51 56 40V33L49 30M8 35 30 44 56 33M30 44V51M17 39V50L21 48 25 53V42"/>
+      </svg>
+      <span><strong>Bookshelf</strong>Find your next read</span>
+    <% end %>
+    <%= link_to lists_path do %>
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M19 14Q13 13 13 20V47Q13 54 6 51L4 46H36Q35 52 41 52H9M41 52Q46 52 46 45V22H22Q26 14 19 14H49Q56 14 54 22H46M21 30H36M21 36H30M36 39Q41 26 60 8Q60 26 48 29M51 18 32 44"/>
+      </svg>
+      <span><strong>Community lists</strong>See what other mages play</span>
+    <% end %>
+    <%= link_to card_functions_path do %>
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M23 51 12 54 3 20 18 16M29 47H19V11H44V16M37 15 60 21 51 56 28 50ZM42 43 41 36 36 33 43 32 47 26 48 33 53 36 46 37Z"/>
+      </svg>
+      <span><strong>Card functions</strong>Explore what cards can do</span>
+    <% end %>
+  </nav>
+  <section class="library-notes">
+    <article>
+      <p class="folio">Featured book</p>
+      <h2><%= book.title %></h2>
+      <p>Twenty ways to enjoy Magic, including nine that cost nothing. Share the book with four friends and pick one to try together.</p>
+      <%= link_to "About the book · #{book.formatted_price}", wwemc_path, id: 'site_subtitle', class: 'ink-link' %>
+      <%= wwemc_purchase "I want the book", book %>
+    </article>
+    <article id="authors">
+      <p class="folio">Write with us</p>
+      <h2>One idea, several editions.</h2>
+      <p>Could your guide to drafting fit a lunch break and a whole weekend? Write a quick introduction and a deeper edition. Share chapters across both and edit them in one place.</p>
+      <%= mail_to ENV['CUSTOMER_SUPPORT_EMAIL_ADDRESS'], 'Pitch a book', subject: 'Ways We Mage book idea', body: "My idea:\n\nWho it’s for:\n\nEditions I imagine:\n", class: 'ink-link' %>
+    </article>
+  </section>
+</main>

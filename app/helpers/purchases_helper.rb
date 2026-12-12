@@ -44,7 +44,7 @@ module PurchasesHelper
     tag.meta(:property => 'og:url', :content => claim_purchase_url(purchase)) +
     tag.meta(:property => 'og:type', :content => 'website') +
     tag.meta(:property => 'og:title', :content => purchase.books.first.title) +
-    tag.meta(:property => 'og:description', :content => '$10 books and crowd-sourced listicles about Magic') +
+    tag.meta(:property => 'og:description', :content => "#{purchase.books.first.formatted_price} · Ways We Mage") +
     tag.meta(:property => 'og:image', :content => asset_url('ways-we-mage-logo-vertical.png'))
   end
 end

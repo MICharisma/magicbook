@@ -2,6 +2,7 @@
 <html>
   <head>
     <title>Ways We Mage<%= @html_title ? " - #{@html_title}" : '' %></title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <%= csrf_meta_tags %>
     <%= tag.meta name: "app-analytics", content: analytics_context.to_json %>
 
@@ -20,16 +21,17 @@
     <% end %>
   </head>
 
-  <body>
-    <%= site_logo %>
-    <%= login_links %>
-    <%= ways_we_mage_social_links %>
-    <%= shelf %>
+  <body class="<%= 'library-home' if current_page?(root_path) %>">
+    <%= render 'layouts/masthead' %>
     <%= review_kit %>
-    
     <%= yield %>
-    
-    <%#= footer_call_to_action %>
-    <%= footer_links %>
+
+    <footer class="mage-footer">
+      <% unless current_page?(root_path) %>
+        <%= link_to "Ways We Enjoy Magic Cards · #{Book.featured.formatted_price}", wwemc_path, id: "site_subtitle" %>
+      <% end %>
+      <%= footer_links %>
+      <%= ways_we_mage_social_links %>
+    </footer>
   </body>
 </html>

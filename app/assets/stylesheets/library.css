@@ -1,0 +1,174 @@
+.mage-head, .mage-footer, .mage-library {
+  --pine: #103d34;
+  --paper: #fff9ec;
+  --copper: #9c411b;
+  color: var(--pine);
+  font: 16px/1.5 Cabin, Arial, sans-serif;
+}
+.mage-head, .mage-head nav, .mage-mark, .mage-footer, .mage-footer .footer_links,
+.mage-footer #ways_we_mage_socially, .destinations a, .ink-button {
+  display: flex;
+  align-items: center;
+}
+.mage-head {
+  background: #10382f;
+  color: var(--paper);
+  justify-content: space-between;
+  gap: 18px;
+  margin: -30px -30px 32px;
+  padding: 18px 6%;
+  border-bottom: 2px solid #d4a05c;
+}
+.library-home { margin: 0; background: #fff9ec }
+.library-home .mage-head { margin: 0 }
+.mage-head a, .mage-head #password_login, .mage-head #profile, .mage-head #log_out {
+  color: inherit;
+  white-space: nowrap;
+}
+.mage-mark { font: bold 28px Georgia, serif; letter-spacing: -1px; gap: 12px }
+.mage-mark svg { color: #f3c473 }
+.mage-head nav { gap: clamp(14px, 2.6vw, 48px); font-weight: 500 }
+.mage-head button[popovertarget] {
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 4px 0;
+  font: inherit;
+  cursor: pointer;
+  anchor-name: --catalog;
+}
+.mage-head button span { color: #f3c473 }
+.mage-head #password_login, .mage-head .account-links {
+  position: static;
+  display: flex;
+  padding: 8px 22px;
+  border: 1px solid #e0bb78;
+  border-radius: 6px;
+}
+.mage-head a:hover, .mage-head button[popovertarget]:hover { color: #ffd48e; text-decoration: none }
+#catalog-menu {
+  background: var(--paper);
+  color: var(--pine);
+  border: 1px solid #d7bb89;
+  border-radius: 6px;
+  padding: 6px;
+  box-shadow: 0 8px 30px #14382e33;
+}
+@supports (position-anchor: --catalog) {
+  #catalog-menu { position-anchor: --catalog; inset: anchor(bottom) auto auto anchor(center); translate: -50% 0; margin: 9px 0 }
+}
+#catalog-menu a { display: block; padding: 10px 26px }
+#catalog-menu a:hover { background: #f3e8cd; color: var(--pine) }
+.story {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #ffebc2;
+  display: grid;
+  align-items: center;
+  min-height: 40vw;
+}
+.story img, .story::before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+}
+.story img { object-fit: cover; object-position: 70% center }
+.story::before { content: ""; z-index: -1; background: linear-gradient(90deg,#fff5d7b8, #fff5d777 31%,transparent 49%) }
+.story-copy { padding: 42px 0 48px 7%; width: 43% }
+.mage-library .folio {
+  display: flex;
+  gap: 11px;
+  align-items: center;
+  font: bold clamp(12px,1vw,17px) Arial, sans-serif;
+  letter-spacing: .17em;
+  text-transform: uppercase;
+  color: var(--copper);
+  margin: 0;
+}
+.folio::before { content: "✦"; font-size: 1.5em }
+.folio::after { content: ""; height: 1px; background: currentColor; width: 56px }
+.story h1 {
+  margin: .2em 0 .22em;
+  font: 500 6.6vw/.98 Georgia, serif;
+  letter-spacing: -.055em;
+}
+.story em { color: var(--copper) }
+.story-copy > p:not(.folio) {
+  font-size: clamp(18px,1.54vw,30px);
+  max-width: 21em;
+  margin: 0 0 1.55em;
+}
+.ink-button, .ink-link { font-size: 17px; font-weight: 600 }
+.ink-button {
+  display: inline-flex;
+  background: var(--pine);
+  color: white;
+  padding: 14px 24px;
+  border-radius: 6px;
+  gap: 10px;
+  margin-right: 22px;
+  vertical-align: middle;
+}
+.ink-button:hover { background: #195b4c; text-decoration: none }
+.ink-link { color: var(--pine); display: inline-block; padding: 8px 0 }
+.ink-link::after, .destinations a::after { content: "→"; margin-left: 9px; font: 23px Georgia; vertical-align: -1px }
+.destinations, .library-notes {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  padding: 3vw 5vw;
+  border-block: 1px solid #d6b883;
+}
+.destinations a { padding: 10px 2vw; gap: 1.2vw; color: inherit; font-size: clamp(14px,1.1vw,19px) }
+.destinations a + a { border-left: 1px solid #dfcaab }
+.destinations a::after { margin-left: auto; color: var(--copper) }
+.destinations a:hover { color: var(--copper); text-decoration: none }
+.destinations strong { display: block; font: bold clamp(20px,1.8vw,34px) Georgia; letter-spacing: -.03em; margin-bottom: 5px }
+.destinations svg {
+  width: clamp(42px,4.5vw,90px);
+  fill: none;
+  stroke: var(--copper);
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  transition: transform .3s;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .destinations a:is(:hover,:focus-visible) svg { transform: perspective(180px) rotateY(-24deg) rotateZ(-8deg) scale(1.12) }
+}
+.library-notes { background: #f8efd9; grid-template-columns: 1fr 1fr; gap: 9vw; padding: 5vw 8vw; border-top: 0; font-size: 18px }
+.library-notes h2 { font: 500 clamp(30px,3.1vw,64px)/1.08 Georgia; letter-spacing: -.04em; margin: .4em 0 }
+.library-notes form { margin-top: 12px }
+.mage-footer { flex-wrap: wrap; justify-content: center; gap: 24px; padding: 30px 0 }
+.mage-footer .footer_links, .mage-footer #ways_we_mage_socially { gap: 16px; margin: 0; font: inherit; flex-wrap: wrap; justify-content: center }
+.mage-footer a { color: inherit; margin: 0 }
+@media (max-width: 1100px) {
+  .mage-head { flex-wrap: wrap; padding: 12px 4% }
+  .mage-head nav[aria-label] { order: 3; width: 100%; justify-content: center; flex-wrap: wrap }
+  .story-copy { padding: 30px 0 30px 5% }
+  .story img { object-fit: fill }
+  .ink-button { margin-right: 10px; padding: 12px 16px }
+  .destinations { padding-inline: 1vw }
+}
+@media (max-width: 800px) {
+  .mage-head { gap: 10px; font-size: 14px }
+  .mage-mark { font-size: 22px; gap: 8px }
+  .mage-mark svg { width: 32px; height: 34px }
+  .mage-head #password_login, .mage-head .account-links { padding: 6px 10px }
+  .mage-access .google-sign-in-label, .mage-access .google-sign-in-site { display: none }
+  .story { display: flex; flex-direction: column; background: #ffebc4 }
+  .story img { order: 2; position: static; width: 100%; height: 68vw; object-fit: cover; object-position: right; mask-image: linear-gradient(transparent, black 9%) }
+  .story::before { display: none }
+  .story-copy { box-sizing: border-box; width: 100%; padding: 30px 5vw 0; text-align: center }
+  .story-copy .folio { justify-content: center }
+  .story-copy .folio::after { display: none }
+  .story h1 { font-size: min(14vw,78px) }
+  .story-copy > p:not(.folio) { margin: 0 auto 16px; font-size: 17px }
+  .ink-link, .ink-button { font-size: 15px }
+  .destinations, .library-notes { grid-template-columns: 1fr; padding: 14px 6vw }
+  .destinations a { gap: 18px; padding: 16px 0 }
+  .destinations a + a { border-left: 0; border-top: 1px solid #dfcaab }
+  .library-notes { padding-block: 36px }
+}
