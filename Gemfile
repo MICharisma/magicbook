@@ -9,11 +9,7 @@ git_source(:github) do |repo_name|
 end
 
 gem 'rails', '~> 8.1.4', '>= 8.1.4.1'
-if ENV["MIXING_BOARD_PATH"]
-  gem "mixing_board", path: ENV.fetch("MIXING_BOARD_PATH")
-else
-  gem "mixing_board", git: "https://github.com/MICharisma/mixing_board.git", ref: "8f290acb7362f53de802d5be7b18c29e4d6ba34b"
-end
+gem "mixing_board", git: "https://github.com/MICharisma/mixing_board.git", ref: "8f290acb7362f53de802d5be7b18c29e4d6ba34b"
 gem 'pg'
 gem 'puma'
 gem 'aws-sdk-s3', require: false
