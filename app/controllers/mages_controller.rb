@@ -2,7 +2,7 @@ class MagesController < ApplicationController
   before_action :require_admin!
 
   def index
-    @mages = Mage.order(:email)
+    @mages = Mage.includes(:role_assignment).order(:email)
   end
 
   def ramp

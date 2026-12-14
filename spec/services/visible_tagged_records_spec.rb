@@ -19,7 +19,7 @@ RSpec.describe VisibleTaggedRecords do
   end
   let!(:admin) do
     Mage.create!(
-      admin: true,
+      role: :admin,
       email: "visible-tags-admin@example.com",
       password: "password123",
       password_confirmation: "password123",

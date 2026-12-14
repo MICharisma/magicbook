@@ -4,7 +4,7 @@ RSpec.describe Admin::TaggingsController, type: :controller do
   render_views
   let!(:admin) do
     Mage.create!(
-      admin: true,
+      role: :admin,
       email: "tagging-application-admin@example.com",
       password: "password123",
       password_confirmation: "password123",

@@ -9,7 +9,7 @@ git_source(:github) do |repo_name|
 end
 
 gem 'rails', '~> 8.1.4', '>= 8.1.4.1'
-gem "mixing_board", git: "https://github.com/MICharisma/mixing_board.git", ref: "8f290acb7362f53de802d5be7b18c29e4d6ba34b"
+gem "mixing_board", git: "https://github.com/MICharisma/mixing_board.git", ref: "4077d5ecf213cd4e3342ba32390b93ef4698c5f6"
 gem 'pg'
 gem 'puma'
 gem 'aws-sdk-s3', require: false

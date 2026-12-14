@@ -23,7 +23,7 @@ RSpec.describe "Tags", type: :request do
 
   it "publishes a new tag only after another reviewer approves it" do
     proposal = TagProposal.create!(mage: owner, taggable: list, name: "Combo", slug: "combo")
-    sign_in Mage.create!(admin: true, email: "tag-scribe@example.com", password: "password123", confirmed_at: Time.current)
+    sign_in Mage.create!(role: :admin, email: "tag-scribe@example.com", password: "password123", confirmed_at: Time.current)
     put approve_tag_proposal_path(proposal), params: { revision: 1, status: "pending" }, as: :turbo_stream
     expect(response).to have_http_status(:ok)
     expect(proposal.reload.moderation_status).to eq("approved")

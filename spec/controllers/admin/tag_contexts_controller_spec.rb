@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe Admin::TagContextsController, type: :controller do
   let!(:admin) do
     Mage.create!(
-      admin: true,
+      role: :admin,
       email: "tagging-admin@example.com",
       password: "password123",
       password_confirmation: "password123",

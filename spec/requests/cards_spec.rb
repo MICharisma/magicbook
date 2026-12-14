@@ -40,7 +40,7 @@ RSpec.describe 'Cards', type: :request do
     concept = CardConcept.create!(name: 'Role test card', oracle_id: SecureRandom.uuid)
     card = Card.create!(name: concept.name, card_concept: concept)
     role = CardFunction.create!(name: 'Interaction', slug: 'interaction')
-    admin = Mage.create!(admin: true, email: 'catalog-admin@example.test', password: 'password123')
+    admin = Mage.create!(role: :admin, email: 'catalog-admin@example.test', password: 'password123')
     sign_in admin
 
     get card_path(card)

@@ -1,11 +1,21 @@
 require 'rails_helper'
 require Rails.root.join('db/migrate/20260828010000_migrate_legacy_accounts_to_mages').to_s
+require Rails.root.join('db/migrate/20261214140000_move_mage_roles_to_mixing_board').to_s
 
 RSpec.describe MigrateLegacyAccountsToMages do
   let(:legacy_magicians) { migration_model(:magicians) }
   let(:legacy_scribes) { migration_model(:scribes) }
   let(:legacy_lists) { migration_model(:lists) }
   let(:legacy_identifiers) { migration_model(:identifiers) }
+  let(:role_migration) { MoveMageRolesToMixingBoard.new }
+
+  # This migration wrote the mages.admin column that MoveMageRolesToMixingBoard later replaced.
+  around { |example| ActiveRecord::Migration.suppress_messages { example.run } }
+  before do
+    role_migration.down
+    Mage.reset_column_information
+  end
+  after { Mage.reset_column_information }
 
   it 'preserves legacy reader ownership and gives a legacy scribe Mage access' do
     email = 'author@example.test'
@@ -24,6 +34,8 @@ RSpec.describe MigrateLegacyAccountsToMages do
     identifier = legacy_identifiers.create!(provider: 'google_oauth2', uid: 'legacy-subject', magician_id: magician.id)
 
     described_class.new.up
+    role_migration.up
+    Mage.reset_column_information
 
     mage = Mage.find_by!(email: email)
     expect(mage).to eq(existing_mage)

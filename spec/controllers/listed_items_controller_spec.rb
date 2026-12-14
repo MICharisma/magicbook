@@ -20,7 +20,7 @@ RSpec.describe ListedItemsController, type: :controller do
     item = list.listed_items.create!(designation: "Green mana", privacy: "unreviewed")
     item.update!(designation: "Blue mana")
     sign_out mage
-    sign_in Mage.create!(admin: true, email: "scribe@example.com", password: "password123", confirmed_at: Time.current)
+    sign_in Mage.create!(role: :admin, email: "scribe@example.com", password: "password123", confirmed_at: Time.current)
     put :reject, params: { id: item.id, revision: 1, status: "unreviewed", reason: "Missing context" }
     expect(response).to have_http_status(:conflict)
     expect(item.reload).to be_unreviewed

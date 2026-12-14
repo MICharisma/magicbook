@@ -1,7 +1,7 @@
 Rails.application.config.to_prepare do
   MixingBoard.configure do |config|
     config.authorize_adapter = MixingBoard::TableAuthorizer.new(
-      domain: :magicbook, role_for: ->(mage) { mage.admin? ? :admin : :mage },
+      domain: :magicbook, role_for: :role.to_proc,
       actor_eligible: ->(actor) { actor.is_a?(Mage) }, owner_of: ->(record) { record.mage }
     )
     config.register_subject "TagProposal", category: :other, owner_column: :mage_id, content_fields: %i[name slug],

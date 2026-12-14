@@ -101,4 +101,45 @@ RSpec.describe Mage, type: :model do
       expect(described_class.from_google_oauth!(auth).display_name).to be_nil
     end
   end
+
+  describe 'roles' do
+    it 'treats a mage without an assignment as a mage' do
+      mage = Fabricate(:mage)
+
+      expect(mage.role).to eq('mage')
+      expect(mage).not_to be_admin
+      expect(MixingBoard::RoleAssignment.for_actor(mage)).to be_empty
+    end
+
+    it 'stores a role set before save as an active magicbook assignment' do
+      mage = Fabricate(:mage, role: :admin)
+
+      expect(described_class.find(mage.id)).to be_admin
+      expect(MixingBoard::RoleAssignment.active.for_actor(mage).pluck(:domain, :role)).to eq([%w[magicbook admin]])
+    end
+
+    it 'records who changed a role and why, keeping the old role as history' do
+      mage = Fabricate(:mage, role: :admin)
+      steward = Fabricate(:mage, role: :admin)
+
+      mage.assign_role!(:mage, by: steward, reason: 'Stepped back from editing')
+
+      expect(mage).not_to be_admin
+      expect(mage.role_assignment).to have_attributes(role: 'mage', assigned_by: steward, reason: 'Stepped back from editing')
+      expect(mage.role_assignments.where.not(revoked_at: nil).sole).to have_attributes(role: 'admin', revoked_by: steward)
+    end
+
+    it 'reads the role once per loaded mage' do
+      mage = described_class.find(Fabricate(:mage, role: :admin).id)
+      queries = 0
+      counter = ->(*, payload) { queries += 1 if payload[:sql].include?('moderation_role_assignments') }
+
+      ActiveSupport::Notifications.subscribed(counter, 'sql.active_record') do
+        3.times { expect(mage).to be_admin }
+        expect(MixingBoard::ActorIdentity.authorize_adapter!.allowed?(mage, :moderate)).to be(true)
+      end
+
+      expect(queries).to eq(1)
+    end
+  end
 end

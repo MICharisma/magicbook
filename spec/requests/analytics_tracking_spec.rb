@@ -57,7 +57,7 @@ RSpec.describe "Analytics tracking", type: :request do
   end
 
   it "excludes admin mages and opt-out cookies from visits and events" do
-    admin = Mage.create!(email: "admin@example.test", password: "password123", password_confirmation: "password123", confirmed_at: Time.current, admin: true)
+    admin = Mage.create!(email: "admin@example.test", password: "password123", password_confirmation: "password123", confirmed_at: Time.current, role: :admin)
     sign_in admin
     get root_path
     expect(JSON.parse(Nokogiri::HTML(response.body).at_css('meta[name="app-analytics"]')["content"])["enabled"]).to be(false)

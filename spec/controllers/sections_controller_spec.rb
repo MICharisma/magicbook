@@ -4,7 +4,7 @@ RSpec.describe SectionsController, type: :controller do
   render_views
 
   let!(:scribe) do
-    Mage.create!(admin: true,
+    Mage.create!(role: :admin,
       email: 'section-turbo-scribe@example.com',
       password: 'password123',
       password_confirmation: 'password123',

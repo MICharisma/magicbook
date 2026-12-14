@@ -3,7 +3,7 @@ require 'rails_helper'
 RSpec.describe EditionsController, type: :controller do
   let(:admin) do
     Mage.create!(
-      admin: true,
+      role: :admin,
       email: 'edition-release-admin@example.test',
       password: 'password123',
       password_confirmation: 'password123',

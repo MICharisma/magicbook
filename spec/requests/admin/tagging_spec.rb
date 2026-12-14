@@ -5,7 +5,7 @@ RSpec.describe "Admin tagging", type: :request do
 
   let!(:admin) do
     Mage.create!(
-      admin: true,
+      role: :admin,
       email: "tagging-page-admin@example.com",
       password: "password123",
       password_confirmation: "password123",

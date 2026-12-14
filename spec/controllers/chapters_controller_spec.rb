@@ -4,7 +4,7 @@ RSpec.describe ChaptersController, type: :controller do
   render_views
 
   let!(:scribe) do
-    Mage.create!(admin: true,
+    Mage.create!(role: :admin,
       email: 'chapter-turbo-scribe@example.com',
       password: 'password123',
       password_confirmation: 'password123',

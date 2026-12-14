@@ -120,7 +120,7 @@ RSpec.describe "UUIDv7 primary keys" do
     conn = ApplicationRecord.connection
     app_tables = conn.tables.reject { |table| %w[schema_migrations ar_internal_metadata].include?(table) || table.start_with?("solid_") }
 
-    expect(app_tables.size).to eq(45)
+    expect(app_tables.size).to eq(46)
     non_uuid_tables = app_tables.select { |table| conn.columns(table).find { |column| column.name == "id" }&.type != :uuid }
     expect(non_uuid_tables).to be_empty
 
@@ -215,7 +215,7 @@ RSpec.describe BooksController, type: :controller do
   render_views
 
   let(:mage) do
-    Mage.create!(admin: true, email: "uuid-book-admin@example.com", password: "password123", password_confirmation: "password123", confirmed_at: Time.current)
+    Mage.create!(role: :admin, email: "uuid-book-admin@example.com", password: "password123", password_confirmation: "password123", confirmed_at: Time.current)
   end
 
   before { sign_in mage }

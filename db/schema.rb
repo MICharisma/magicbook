@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_232000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -289,7 +289,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_232000) do
   end
 
   create_table "mages", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
-    t.boolean "admin", default: false, null: false
     t.string "authentication_token"
     t.datetime "authentication_token_created_at"
     t.datetime "confirmation_sent_at"
@@ -481,6 +480,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_232000) do
     t.datetime "updated_at", null: false
     t.index ["resolved_at", "subject_type", "subject_id"], name: "idx_moderation_reports_resolved_subject"
     t.index ["subject_type", "subject_id", "reporter_type", "reporter_id"], name: "idx_moderation_reports_open_reporter", unique: true, where: "(resolved_at IS NULL)"
+  end
+
+  create_table "moderation_role_assignments", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "actor_id", null: false
+    t.string "actor_type", null: false
+    t.uuid "assigned_by_id"
+    t.string "assigned_by_type"
+    t.datetime "created_at", null: false
+    t.string "domain", null: false
+    t.text "reason"
+    t.datetime "revoked_at"
+    t.uuid "revoked_by_id"
+    t.string "revoked_by_type"
+    t.string "role", null: false
+    t.datetime "updated_at", null: false
+    t.index ["actor_type", "actor_id", "domain"], name: "idx_moderation_role_assignments_one_active_per_domain", unique: true, where: "(revoked_at IS NULL)"
+    t.index ["domain", "role"], name: "idx_moderation_role_assignments_active_roles", where: "(revoked_at IS NULL)"
   end
 
   create_table "moderation_screenings", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|

@@ -6,6 +6,10 @@ class Mage < ApplicationRecord
   devise :database_authenticatable, :registerable, :recoverable, :rememberable,
     :trackable, :confirmable, :omniauthable, omniauth_providers: [:google_oauth2]
 
+  after_save :store_assigned_role, if: -> { @assigned_role }
+
+  has_one :role_assignment, -> { active.in_domain(:magicbook) }, as: :actor, class_name: 'MixingBoard::RoleAssignment'
+  has_many :role_assignments, as: :actor, class_name: 'MixingBoard::RoleAssignment', dependent: :delete_all
   has_many :purchases, dependent: :nullify
   has_many :purchased_books, through: :purchases
   has_many :owned_books, through: :purchases, source: :books
@@ -81,8 +85,22 @@ class Mage < ApplicationRecord
   end
   private_class_method :google_display_name
 
+  def role
+    @assigned_role || role_assignment&.role || 'mage'
+  end
+
+  # Takes effect when the mage is saved, so factories and seeds can set it with the other attributes.
+  def role=(role)
+    @assigned_role = role.to_s
+  end
+
+  def assign_role!(role, by: nil, reason: nil)
+    MixingBoard::AssignRole.call(actor: self, domain: :magicbook, role: role, assigned_by: by, reason: reason)
+    association(:role_assignment).reset
+  end
+
   def admin?
-    MixingBoard::Privileges.allowed?(:magicbook, self[:admin] ? :admin : :mage, :admin)
+    MixingBoard::Privileges.allowed?(:magicbook, role, :admin)
   end
 
   def handle
@@ -178,5 +196,12 @@ class Mage < ApplicationRecord
     when ListedItem then taggable.list&.mage_id == id
     else false
     end
+  end
+
+  private
+
+  def store_assigned_role
+    role, @assigned_role = @assigned_role, nil
+    assign_role! role
   end
 end

@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe TaggingHelper, type: :helper do
   let!(:admin) do
     Mage.create!(
-      admin: true,
+      role: :admin,
       email: "tagging-helper-admin@example.com",
       password: "password123",
       password_confirmation: "password123",
