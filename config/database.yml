@@ -4,14 +4,27 @@ default: &default
   timeout: 5000
 
 development:
-  <<: *default
-  database: magicbook_dev_24
-  # database: magicbook_dev_23
+  primary:
+    <<: *default
+    database: magicbook_dev_24
+    # database: magicbook_dev_23
+  queue:
+    <<: *default
+    database: magicbook_development_queue
+    migrations_paths: db/queue_migrate
 
 test:
   <<: *default
   database: magicbook_test
 
+# Railway runs staging and production with RAILS_ENV=production, each with its
+# own PostgreSQL service. DATABASE_URL and QUEUE_DATABASE_URL name two
+# databases on that service.
 production:
-  <<: *default
-  url: <%= ENV['DATABASE_URL'] %>
+  primary: &primary_production
+    <<: *default
+    url: <%= ENV['DATABASE_URL'] %>
+  queue:
+    <<: *primary_production
+    url: <%= ENV['QUEUE_DATABASE_URL'] %>
+    migrations_paths: db/queue_migrate

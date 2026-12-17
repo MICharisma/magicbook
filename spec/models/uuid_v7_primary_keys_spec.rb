@@ -116,19 +116,14 @@ RSpec.describe "UUIDv7 primary keys" do
     expect(ActiveStorage::Blob.columns_hash["byte_size"].type).to eq(:integer)
   end
 
-  it "uses uuid primary keys on all application tables while keeping solid_queue tables integer" do
+  it "uses uuid primary keys on all application tables and leaves Solid Queue to its own database" do
     conn = ApplicationRecord.connection
-    app_tables = conn.tables.reject { |table| %w[schema_migrations ar_internal_metadata].include?(table) || table.start_with?("solid_") }
+    app_tables = conn.tables - %w[schema_migrations ar_internal_metadata]
 
     expect(app_tables.size).to eq(46)
     non_uuid_tables = app_tables.select { |table| conn.columns(table).find { |column| column.name == "id" }&.type != :uuid }
     expect(non_uuid_tables).to be_empty
-
-    solid_queue_tables = conn.tables.select { |table| table.start_with?("solid_queue_") }
-    expect(solid_queue_tables.size).to eq(11)
-    solid_queue_tables.each do |table|
-      expect(conn.columns(table).find { |column| column.name == "id" }.type).to eq(:integer), "expected #{table}.id to remain integer"
-    end
+    expect(app_tables.grep(/\Asolid_/)).to be_empty
   end
 
   describe "Book.featured and Purchase#default_book" do
