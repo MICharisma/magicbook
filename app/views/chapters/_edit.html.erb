@@ -1,9 +1,0 @@
-<%= turbo_frame_tag dom_id(chapter), class: 'read_by_chapter' do %>
-  <%= div_with_data_for chapter do %>
-    <%= chapter_control chapter_table_of_content %>
-    <% book.table_of_contents.in_edition(edition).in_chapter(chapter).sectionish.order(:ordering).each do |section_table_of_content| %>
-      <%= render 'sections/editor', book: book, edition: edition, section_table_of_content: section_table_of_content %>
-    <% end %>
-    <%= append_to chapter_table_of_content %>
-  <% end %>
-<% end %>

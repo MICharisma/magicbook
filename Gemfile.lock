@@ -8,10 +8,11 @@ GIT
 
 GIT
   remote: https://github.com/MICharisma/mixing_board.git
-  revision: 4077d5ecf213cd4e3342ba32390b93ef4698c5f6
-  ref: 4077d5ecf213cd4e3342ba32390b93ef4698c5f6
+  revision: 4d141ad45c528cd874c0e271580a8a46d129b529
+  ref: 4d141ad45c528cd874c0e271580a8a46d129b529
   specs:
     mixing_board (0.1.0)
+      phlex-rails (~> 3.0)
       rails (>= 8.1, < 9)
 
 GIT
@@ -297,6 +298,15 @@ GEM
     pg (1.7.1)
     pg (1.7.1-arm64-darwin)
     pg (1.7.1-x86_64-linux)
+    phlex (3.0.0)
+      erb (>= 5.0.2)
+      rake (>= 13.0)
+      refract (~> 2.0.0)
+      zeitwerk (~> 2.7)
+    phlex-rails (3.0.0)
+      phlex (~> 3.0.0)
+      railties (>= 8.0, < 9)
+      zeitwerk (~> 2.7)
     pp (0.6.4)
       prettyprint
     prettyprint (0.2.1)
@@ -367,6 +377,9 @@ GEM
     record_tag_helper (1.0.1)
       actionview (>= 5)
     redcarpet (3.6.1)
+    refract (2.0.0)
+      prism (>= 1.0)
+      zeitwerk
     reline (0.7.0)
       io-console (~> 0.5)
     responders (3.2.1)
@@ -500,6 +513,7 @@ DEPENDENCIES
   omniauth-google-oauth2
   omniauth-rails_csrf_protection
   pg
+  phlex-rails (~> 3.0)
   postshiba!
   puma
   rails (~> 8.1.4, >= 8.1.4.1)

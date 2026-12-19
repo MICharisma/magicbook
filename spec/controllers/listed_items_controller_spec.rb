@@ -67,6 +67,15 @@ RSpec.describe ListedItemsController, type: :controller do
 
     before { sign_out mage }
 
+    it 'replaces a published item with the revision form for a JavaScript request' do
+      item = notify_list.listed_items.create!(designation: "Jace's choice", privacy: :published)
+      get :suggest_revision, params: { id: item.id }, format: :js, xhr: true
+
+      expect(response.media_type).to eq(Mime[:js].to_s)
+      expect(response.body).to include("$('#listed_item_#{item.id}').replaceWith(", 'listed_item_designation')
+      expect(response.body).to include("$(document).trigger('list_item_adder_shown')")
+    end
+
     it 'does not show an unreviewed item in the suggestion form' do
       pending = notify_list.listed_items.create!(designation: 'New deck idea', privacy: :unreviewed)
       get :suggest_revision, params: { id: pending.id }

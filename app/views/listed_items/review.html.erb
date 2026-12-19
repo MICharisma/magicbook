@@ -1,8 +1,0 @@
-<% @listed_items.each do |listed_item| %>
-  <%= turbo_frame_tag dom_id(listed_item, :approval_interface_for), :class => 'approval_interface_for_listed_item list' do %>
-    <%= listed_item_display listed_item %>
-    [in <%= link_to listed_item.list.name, listed_item.list %>]
-    <%= tag.br %>
-    <%= render "lists/review_actions", record: listed_item %>
-  <% end %>
-<% end %>

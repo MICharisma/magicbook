@@ -17,6 +17,17 @@ RSpec.describe CardInclusionsController, type: :controller do
 
   before { sign_in mage }
 
+  it 'keeps the inclusion form in the same frame when the card is unknown' do
+    post :create,
+         params: { card_inclusion: { card_name: 'No such card', piece_id: listed_item.id, piece_type: 'ListedItem' } },
+         format: :turbo_stream
+
+    frame_id = ActionView::RecordIdentifier.dom_id(listed_item, :card_includer_for)
+    frame = Nokogiri::HTML5.fragment(response.body).at_css("turbo-stream[target='#{frame_id}'] turbo-frame##{frame_id}")
+    expect(frame.text).to include('This card was not found. Check the spelling?')
+    expect(frame.at_css('form input[name="card_inclusion[card_name]"]')).to be_present
+  end
+
   it 'includes a known card with a Turbo Stream response that refreshes the listed item' do
     expect do
       post :create,

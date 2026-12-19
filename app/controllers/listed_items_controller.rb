@@ -48,7 +48,7 @@ class ListedItemsController < ApplicationController
     
     respond_to do |format|
       format.html { render :edit }
-      format.js { render :template => 'listed_items/edit.js.erb' }
+      format.js { render :edit }
     end
   end
   

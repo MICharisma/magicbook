@@ -1,0 +1,3 @@
+<<~JS
+  $('##{j dom_id(@listed_item, :approval_interface_for)}').fadeOut();
+JS

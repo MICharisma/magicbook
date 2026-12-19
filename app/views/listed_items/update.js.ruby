@@ -1,0 +1,10 @@
+if @listed_item.privacy == 'removed'
+  <<~JS
+    $('##{j dom_id(@listed_item)}').remove();
+  JS
+else
+  <<~JS
+    $('##{j dom_id(@listed_item, :form_for)}').replaceWith('#{j listed_item_display(@listed_item)}');
+    $(document).trigger('autocard');
+  JS
+end

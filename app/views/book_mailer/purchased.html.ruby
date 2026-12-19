@@ -1,0 +1,11 @@
+output_buffer << Phlex::HTML.render_in(self) do |html|
+  html.p { "Thank you very much for your purchase!  I hope you enjoy the ebook and get a kick out of the world's greatest game (Magic)." }
+  html.p do
+    html.plain "Your purchase includes a license to gift this book to four people. You may have already invited some. If you want to add more, return to this page within the next 72 hours: "
+    concat link_to 'invite people', invite_invitations_url(purchase_id: @purchase.id)
+  end
+  html.p { "Your purchase also ensures access for you and the four people you invite to all future updates of the book. Updates are published every Wednesday." }
+  html.p { "Last but not least, you can make lists. They can be public or just for people you invite." }
+  html.p { "Thank you for supporting Ways We Mage.  If and when you would like to write a book, contact us." }
+  html.p { "-Mikey Microphone" }
+end

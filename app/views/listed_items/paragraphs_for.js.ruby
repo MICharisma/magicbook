@@ -1,0 +1,4 @@
+<<~JS
+  $('#listed_item_content_id').replaceWith('#{j paragraph_picker(@paragraphs)}');
+  $('#listed_item_content_type').val('Paragraph');
+JS

@@ -24,6 +24,21 @@ RSpec.describe ListsController, type: :controller do
 
   before { sign_in scribe }
 
+  it 'groups the audience, order, and suggestion controls on a new list' do
+    get :new
+    form = response.parsed_body.at_css('form[action="/lists"]')
+    expect(form.css('privacy input[name="list[privacy]"]').length).to eq(3)
+    expect(form.css('order input[name="list[mode]"]').length).to eq(3)
+    expect(form.css('policy input[name="list[suggestability]"]').length).to eq(3)
+  end
+
+  it 'keeps the list FAQ answers inside their questions' do
+    get :faq
+    question = response.parsed_body.at_css('#list_faq question')
+    expect(question.text).to include('Can I make a list?')
+    expect(question.at_css('answer').text).to include('Any Mage can make a list')
+  end
+
   it "lists pending entries and tag proposals with review revision controls" do
     TagProposal.create!(name: "Artifact deck", slug: "artifact", taggable: list, mage: mage)
     get :review

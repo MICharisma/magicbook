@@ -9,7 +9,8 @@ git_source(:github) do |repo_name|
 end
 
 gem 'rails', '~> 8.1.4', '>= 8.1.4.1'
-gem "mixing_board", git: "https://github.com/MICharisma/mixing_board.git", ref: "4077d5ecf213cd4e3342ba32390b93ef4698c5f6"
+gem 'phlex-rails', '~> 3.0'
+gem "mixing_board", git: "https://github.com/MICharisma/mixing_board.git", ref: "4d141ad45c528cd874c0e271580a8a46d129b529"
 gem 'pg'
 gem 'puma'
 gem 'aws-sdk-s3', require: false

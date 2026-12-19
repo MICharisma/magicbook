@@ -1,7 +1,0 @@
-<% @editions.each do |edition| %>
-  <%= div_for edition do %>
-    <% edition.books.each do |book| %>
-      <%= book.title %> version <%= edition.version %>
-    <% end %>
-  <% end %>
-<% end %>
