@@ -45,36 +45,6 @@ module ListsHelper
     end
   end
   
-  def begin_list_link
-    if current_mage
-      link_to 'Begin new list', new_list_path, :id => 'new_list_link'
-    else
-      link_to 'Begin new list', new_mage_session_path, :id => 'new_list_link'
-    end
-  end
-  
-  def publish_controls_for list
-    if list.mage == current_mage
-      if list.privacy == 'draft'
-        tag.div :class => 'right' do
-          link_to('publish', list_path(list, :list => {:privacy => 'unreviewed'}), :method => :put) +
-          link_to('[for my invitees]', list_path(list, :list => {:privacy => 'unreviewed_secret'}), :method => :put)
-        end
-      end
-    end
-  end
-  
-  def pin_controls_for list
-    if current_mage&.admin?
-      tag.div :class => 'right' do
-        link_to('e', list_path(list, list: { pin: 'examplary' }), data: { turbo_method: :put, turbo_stream: true }) +
-        link_to('p', list_path(list, list: { pin: 'prominent' }), data: { turbo_method: :put, turbo_stream: true }) +
-        link_to('s', list_path(list, list: { pin: 'suggestion_seeking' }), data: { turbo_method: :put, turbo_stream: true }) +
-        link_to('d', list_path(list, list: { pin: 'deferred' }), data: { turbo_method: :put, turbo_stream: true })
-      end
-    end
-  end
-  
   def submission_reviewer_for list
     if list.mage == current_mage
       if list.listed_items.suggested.present?

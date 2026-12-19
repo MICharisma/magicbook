@@ -32,6 +32,21 @@ RSpec.describe ListsController, type: :controller do
     expect(form.css('policy input[name="list[suggestability]"]').length).to eq(3)
   end
 
+  it 'links each edit label to its radio and selects the current list settings' do
+    sign_out scribe
+    sign_in mage
+    list.update!(privacy: :secret, mode: :numbered, suggestability: :languish)
+    get :edit, params: { id: list.id }
+
+    form = response.parsed_body.at_css('form.list, .list form')
+    choices = form.css('privacy, order, policy')
+    expect(choices.size).to eq(9)
+    choices.each do |choice|
+      expect(choice.at_css('label')['for']).to eq(choice.at_css('input')['id'])
+    end
+    expect(form.css('input[checked]').map { |input| input['value'] }).to match_array(%w[unreviewed_secret numbered languish])
+  end
+
   it 'keeps the list FAQ answers inside their questions' do
     get :faq
     question = response.parsed_body.at_css('#list_faq question')

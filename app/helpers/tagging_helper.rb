@@ -28,37 +28,20 @@ module TaggingHelper
   def apply_existing_tag_to(taggable)
     return unless tagging_editor?(taggable)
 
-    render partial: "taggings/apply_existing",
-      formats: [:html],
-      locals: {
-        taggable: taggable,
-        available_tags: tags_available_for(taggable)
-      }
+    TagControls::Available.new(taggable:, tags: tags_available_for(taggable)).render_in(self)
   end
 
   def create_tag_for(taggable)
     return unless tagging_editor?(taggable)
 
-    render partial: "taggings/create",
-      formats: [:html],
-      locals: {
-        taggable: taggable,
-        tag: new_tag_for_panel,
-        tag_contexts: tag_contexts_for_panel
-      }
+    TagControls::NewTag.new(taggable:, tag: new_tag_for_panel, contexts: tag_contexts_for_panel).render_in(self)
   end
 
   def applied_tags_for(taggable)
     taggings = taggable.taggings.includes(tag: :tag_context)
     return if taggings.none? && !tagging_editor?(taggable)
 
-    render partial: "taggings/applied",
-      formats: [:html],
-      locals: {
-        taggable: taggable,
-        taggings: taggings,
-        editable: tagging_editor?(taggable)
-      }
+    TagControls::Applied.new(taggable:, taggings:, editable: tagging_editor?(taggable)).render_in(self)
   end
 
   def tagging_editor?(taggable)
