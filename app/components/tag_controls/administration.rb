@@ -9,6 +9,13 @@ class TagControls::Administration < Phlex::HTML
   end
 
   def introduction
+    if StageDirection::Staging.enabled?
+      nav(aria: { label: "Staging reports" }) do
+        a(href: "/admin/reports/coverage") { "Coverage" }
+        plain " · "
+        a(href: "/admin/reports/behaviors") { "Behavior inventory" }
+      end
+    end
     header do
       p(class: "tagging-admin-kicker") { "Mage club" }
       h1 { "Tagging" }

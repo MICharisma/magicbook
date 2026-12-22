@@ -1,4 +1,6 @@
 Rails.application.routes.draw do
+  mount StageDirection::Engine => "/admin/reports" if StageDirection::Staging.enabled?
+
   devise_for :mages, controllers: {
     confirmations: 'confirmations',
     passwords: 'passwords',

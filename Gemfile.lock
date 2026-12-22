@@ -16,6 +16,16 @@ GIT
       rails (>= 8.1, < 9)
 
 GIT
+  remote: https://github.com/MICharisma/stage_direction.git
+  revision: b7b4400ad06fa302111bfef8be4b3d02c0fa904e
+  ref: b7b4400ad06fa302111bfef8be4b3d02c0fa904e
+  specs:
+    stage_direction (0.1.0)
+      actionpack (~> 8.1)
+      prism (>= 1.9, < 3)
+      railties (~> 8.1)
+
+GIT
   remote: https://github.com/postshiba/postshiba-ruby.git
   revision: 87c93924549c136c94b0285c8e0ffc7c07c4624c
   ref: 87c93924549c136c94b0285c8e0ffc7c07c4624c
@@ -418,6 +428,7 @@ GEM
       sprockets-rails
       tilt
     securerandom (0.4.1)
+    simplecov (1.3.2)
     snaky_hash (2.0.9)
       hashie (>= 0.1.0, < 6)
       version_gem (~> 1.1, >= 1.1.16)
@@ -522,7 +533,9 @@ DEPENDENCIES
   rollbar
   rspec-rails
   sass-rails
+  simplecov (~> 1.3)
   solid_queue
+  stage_direction!
   stripe
   turbo-rails
   tzinfo-data
