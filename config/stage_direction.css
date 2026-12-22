@@ -1,0 +1,20 @@
+:root {
+  --sd-page: #d5f3fe;
+  --sd-panel: #fffcf6;
+  --sd-ink: #29251f;
+  --sd-muted: #63523e;
+  --sd-line: #c9b69f;
+  --sd-field: #765838;
+  --sd-link: #765838;
+  --sd-hover: #f4e7d3;
+  --sd-accent: #765838;
+  --sd-on-accent: #fffcf6;
+  --sd-radius: 8px;
+  --sd-control: 5px;
+  --sd-font: "Noto Sans", system-ui, sans-serif;
+  --sd-display: "Beleren Bold", Cinzel, Georgia, serif;
+}
+
+header { border-bottom: 3px double var(--sd-accent); }
+.site-name { color: var(--sd-accent); font-variant: small-caps; letter-spacing: .015em; }
+.metric { border: 3px double var(--sd-line); }
