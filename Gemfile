@@ -73,5 +73,5 @@ gem "vite_rails", "~> 3.11"
 
 gem "postshiba", git: "https://github.com/postshiba/postshiba-ruby.git", ref: "87c93924549c136c94b0285c8e0ffc7c07c4624c"
 
-gem "stage_direction", git: "https://github.com/MICharisma/stage_direction.git", ref: "77719ff905e3c30fd5cff2ea88e08313554626df"
+gem "stage_direction", git: "https://github.com/MICharisma/stage_direction.git", ref: "913419f4450ea6dd4d1bbb5df6a7aec056116054"
 gem "simplecov", "~> 1.3", group: :test, require: false
