@@ -5,7 +5,7 @@ class TagControls::Administration < Phlex::HTML
   include Phlex::Rails::Helpers::LinkTo
 
   def view_template
-    main(class: "tagging-admin") { yield }
+    main(id: "main-content", tabindex: -1, class: "tagging-admin") { yield }
   end
 
   def introduction

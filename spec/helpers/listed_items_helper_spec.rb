@@ -21,6 +21,7 @@ RSpec.describe ListedItemsHelper, type: :helper do
     expect(html).to include("<turbo-frame id=\"#{dom_id(list, :new_item_adder_for)}\"")
     expect(html).to include('class="new_item_adder_for_list"')
     expect(html).to include('data-turbo-stream="true"')
+    expect(html).to include('title="How to nest another list in Ways We Mage"')
   end
 
   it 'puts the add-item control inside the adder Turbo Frame so it opens inline' do

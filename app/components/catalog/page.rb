@@ -12,7 +12,7 @@ class Catalog::Page < Phlex::HTML
   end
 
   def view_template
-    main(class: "catalog-page #{@style}") { yield }
+    main(id: "main-content", tabindex: -1, class: "catalog-page #{@style}") { yield }
   end
 
   def back(label, path)

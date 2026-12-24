@@ -16,7 +16,7 @@ class MageAccount::Panel < Phlex::HTML
   end
 
   def view_template
-    main(class: ["auth-page", ("auth-page-has-aside" if @book_offer)]) do
+    main(id: "main-content", tabindex: -1, class: ["auth-page", ("auth-page-has-aside" if @book_offer)]) do
       section(class: "auth-panel") do
         p(class: "auth-kicker") { "Mage account" }
         h1 { @title }

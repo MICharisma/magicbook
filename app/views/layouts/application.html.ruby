@@ -1,6 +1,6 @@
 output_buffer << Phlex::HTML.render_in(self) do |html|
   html.doctype
-  html.html do
+  html.html(lang: "en") do
     html.head do
       html.title do
         html.plain "Ways We Mage"
@@ -25,9 +25,15 @@ output_buffer << Phlex::HTML.render_in(self) do |html|
       end
     end
     html.body(class: ('library-home' if current_page?(root_path)).to_s) do
+      html.a(href: "#main-content", class: "skip-link") { "Skip to main content" }
       concat render 'layouts/masthead'
       concat review_kit
-      concat yield
+      page_body = capture { yield }
+      if page_body.include?("<main")
+        concat page_body
+      else
+        html.main(id: "main-content", tabindex: -1, class: "mage-main") { concat page_body }
+      end
       html.footer(class: "mage-footer") do
         unless current_page?(root_path)
           concat link_to "Ways We Enjoy Magic Cards · #{Book.featured.formatted_price}", wwemc_path, id: "site_subtitle"

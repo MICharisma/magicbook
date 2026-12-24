@@ -16,7 +16,7 @@ class Landings::Library < Phlex::HTML
   end
 
   def view_template
-    main(class: "mage-library") { yield }
+    main(id: "main-content", tabindex: -1, class: "mage-library") { yield }
   end
 
   def welcome
