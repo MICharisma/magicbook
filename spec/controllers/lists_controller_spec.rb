@@ -83,6 +83,20 @@ RSpec.describe ListsController, type: :controller do
     expect(list.reload).to be_unreviewed
   end
 
+  it 'offers signed-out visitors only published lists to nest' do
+    list.update!(privacy: :published)
+    List.create!(mage: mage, name: 'Sideboard guide', privacy: :published)
+    List.create!(mage: mage, name: 'Unfinished brew', privacy: :draft)
+    List.create!(mage: mage, name: 'Friends only', privacy: :secret)
+    sign_out scribe
+    get :show, params: { id: list.to_param }
+
+    names = response.parsed_body.css('#listed_item_content_id option').map(&:text)
+    expect(names).to include('Sideboard guide')
+    expect(response.body).not_to include('Unfinished brew')
+    expect(response.body).not_to include('Friends only')
+  end
+
   it 'puts the add-item control inside the adder Turbo Frame on the list page' do
     sign_in mage
     get :show, params: { id: list.id }

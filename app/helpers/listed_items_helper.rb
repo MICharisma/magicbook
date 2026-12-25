@@ -40,7 +40,7 @@ module ListedItemsHelper
           tag.div do
             'To nest another list in this item:'
           end +
-          listed_item_form.collection_select(:content_id, List.alphabetical, :id, :name_part, {:include_blank => true}, {:id => 'listed_item_content_id'}) +
+          listed_item_form.select(:content_id, nestable_list_options_for(listed_item), {:include_blank => true}, {:id => 'listed_item_content_id'}) +
           listed_item_form.hidden_field(:content_type, :id => 'listed_item_content_type') +
           tag.br +
           '<iframe width="280" height="160" src="https://www.youtube.com/embed/rqnN_VOo_8I" title="How to nest another list in Ways We Mage" frameborder="0" allowfullscreen></iframe>'.html_safe
@@ -80,6 +80,14 @@ module ListedItemsHelper
     end
   end
   
+  # A nested list the viewer can't open stays selected without its name, so saving the form keeps it.
+  def nestable_list_options_for listed_item
+    options = List.visible_to(current_mage).alphabetical.map { |list| [list.name_part, list.id] }
+    nested = listed_item.content
+    options.unshift ['Private list', nested.id] if nested.is_a?(List) && options.none? { |_name, id| id == nested.id }
+    options
+  end
+
   def listed_item_display listed_item
     turbo_frame_tag dom_id(listed_item), :class => 'listed_item' do
       content_tag(:div, class: "listed_item_heading") do

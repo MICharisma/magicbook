@@ -62,6 +62,19 @@ RSpec.describe ListedItemsController, type: :controller do
     expect(response.body).to include("target=\"#{ActionView::RecordIdentifier.dom_id(list, :new_item_adder_for)}\"")
   end
 
+  it 'keeps a nested list the editor cannot open selected without naming it' do
+    other = Mage.create!(email: 'other-mage@example.com', password: 'password123', confirmed_at: Time.current)
+    secret = List.create!(mage: other, name: 'Secret tech', privacy: :secret)
+    List.create!(mage: mage, name: 'My draft', privacy: :draft)
+    item = list.listed_items.create!(designation: 'Combo pieces', content: secret)
+    get :edit, params: { id: item.id }
+
+    options = response.parsed_body.css('#listed_item_content_id option')
+    expect(options.find { |option| option['selected'] }.to_h).to include('value' => secret.id)
+    expect(options.map(&:text)).to include('Private list', 'My draft')
+    expect(response.body).not_to include('Secret tech')
+  end
+
   context 'when signed out' do
     let!(:notify_list) { List.create!(mage: mage, name: 'Suggestions list', privacy: :published, suggestability: :notify) }
 
